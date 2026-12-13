@@ -302,33 +302,66 @@ mutsigcv.var19 <-c("Tumor_Sample_Barcode","Hugo_Symbol","Chromosome","Start_Posi
                    "Tumor_Seq_Allele2","NCBI_Build", "Variant_Classification", 
                    "Variant_Type","HGVSp_Short", "n_depth", "n_ref_count",
                    "n_alt_count","t_depth","t_ref_count", "t_alt_count","t_alt_ratio")
-
+## file for ensembl ID and gene ID information
 id.gene <-get.row.name(read.csv("id.gene.csv"))
+
+## a file for gene list for TME analysis for RNAseq data
 expgene <-read.delim("Y:/ding/latina_BC/bulk_test_data.tsv")
+
+#a file to define marker gene for each ecotype cell state
 gene.cellstate_clean <-read.csv("gene3933cellstate63.csv")
+
+#a file for annotation of 1052 intergenic transposable elements
 te_subfam <-read.csv("te_annotation.csv")
+
+#a file to annotation about 29000 genes
 gif <-read.csv("Y:/ding/latina_BC/final/gif.csv")%>%
   distinct(gene,.keep_all = T)
+
+# a file for 46 ecotype cell state and their marker genes for CE9 and CE10  
 marker46 <-read.csv("marker46.csv")
-#i1136.inspire.sn6t <-read.csv("i1136.inspire.sn61.csv")
+
+# a file for clinical variables and final markers and genes for publication
 i1136.inspire.sn6 <-read.csv("i1136.inspire.sn6p.csv")
 str.i1136.inspire.sn6 <-structure_df(i1136.inspire.sn6)
 #i1136.inspire.sn6$SV_id <-paste(i1136.inspire.sn6$Tumor_Sample_Barcode,i1136.inspire.sn6$id3, sep="_")
+
+# a file to annotate all variables in the file of i1136.inspire.sn6
 variable.annotation <-read.csv("variable.i1136.inspire.sn5.csv")%>% 
   filter(Variable %in% str.i1136.inspire.sn6$Variable)
 table(variable.annotation$Variable_annotation)
+
+# a file to list ecotype-associated cell state
 ecotypes <-read.delim("ecotypes.txt")
+
+# input file for Scatter plots from principal components analysis of INSPIRE test samples using 8 reference ancestry groups 
 ref546g925f6.eigenvec <- read.csv("ref546g925f6.eigenvec.csv")
 
+###a summary file for processed WES somatic variants
 anno1136v19 <-read.csv("anno1136v19.csv")
+
+#input file for lollipop analysis of CTCF
 all3dat.CTCF.TP53f <-read.csv("all3dat.CTCF.TP53f5.csv")
+
+##MutSigCV file for INSPIRE samples
 gene22inspire <-read.csv("MutSigCV.gene22inspire.csv")
+
+##MutSigCV file for CLBCS samples
 mutsigcv.sn312 <-read.delim("lpt146n180v21c.sig_genes.txt")
+
+# raw counts for RNAseq data from INSPIRE samples
 rna760p <-get.row.name(read.csv("rna760p.csv"))
+
+# raw counts for RNAseq data from CLBCS samples
 rna312p<- get.row.name(read.csv("rna312p.csv"))
-variable.annotation.tcga <-read.csv("variable.annotation.tcga.csv")
+
+## summary input file for clinical variables and final markers and genes for TCGA samples
 imgene5.tumor.tcga <-read.csv("tcga5dat.csv")
 
+##annotation file for TCGA summary file 
+variable.annotation.tcga <-read.csv("variable.annotation.tcga.csv")
+
+#input files for copy number analysis files from GISTIC2 program
 cnv.rna.ancestry.fdr05g <-read.csv("Y:/ding/latina_BC/final/cnv.rna.ancestry.fdr05g.csv")
 cnv.lat437 <-read.delim("Y:/ancestry/925_Gem-Extra_N-T_pileup/facets/l437unadj/l437unadj.all_thresholded.by_genes.txt")
 cnv.whi390 <-read.delim("Y:/ancestry/925_Gem-Extra_N-T_pileup/facets/w390unadj/w390unadj.all_thresholded.by_genes.txt")
