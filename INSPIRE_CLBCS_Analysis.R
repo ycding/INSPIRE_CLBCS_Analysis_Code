@@ -305,7 +305,7 @@ mutsigcv.var19 <-c("Tumor_Sample_Barcode","Hugo_Symbol","Chromosome","Start_Posi
 ## file for ensembl ID and gene ID information
 id.gene <-get.row.name(read.csv("id.gene.csv"))
 
-## a file for gene list for TME analysis for RNAseq data
+## a file for gene list in TME analysis for RNAseq data
 expgene <-read.delim("Y:/ding/latina_BC/bulk_test_data.tsv")
 
 #a file to define marker gene for each ecotype cell state
@@ -325,7 +325,8 @@ marker46 <-read.csv("marker46.csv")
 i1136.inspire.sn6 <-read.csv("i1136.inspire.sn6p.csv")
 str.i1136.inspire.sn6 <-structure_df(i1136.inspire.sn6)
 #i1136.inspire.sn6$SV_id <-paste(i1136.inspire.sn6$Tumor_Sample_Barcode,i1136.inspire.sn6$id3, sep="_")
-
+table(i1136.inspire.sn6$stage)
+sum(is.na(i1136.inspire.sn6$stage))
 # a file to annotate all variables in the file of i1136.inspire.sn6
 variable.annotation <-read.csv("variable.i1136.inspire.sn5.csv")%>% 
   filter(Variable %in% str.i1136.inspire.sn6$Variable)
@@ -357,7 +358,7 @@ rna312p<- get.row.name(read.csv("rna312p.csv"))
 
 ## summary input file for clinical variables and final markers and genes for TCGA samples
 imgene5.tumor.tcga <-read.csv("tcga5dat.csv")
-
+table(imgene5.tumor.tcga$ETHNICITY)
 ##annotation file for TCGA summary file 
 variable.annotation.tcga <-read.csv("variable.annotation.tcga.csv")
 
@@ -764,7 +765,7 @@ genelist<-c("PTEN", "NCOR1", "CBFB", "ARID1A", "RUNX1", "MAP3K1", "AKT1", "PRRT2
             "GATA3", "MAP2K4", "FOXA1", "MUC4", "ZFPM1", "HS6ST1")
 
 ###Figure 2A oncoplot for 22 genes
-png("Y:/ding/latina_BC/paper/paperwriting/anno824v21ftc3gene22t1208.png",         
+png("Y:/ding/latina_BC/paper/paperwriting/anno824v21ftc3gene22t1218.png",         
     width = 7*600,height = 4*600,res = 600,pointsize = 8) 
 oncoplot(maf = anno824v21ftc3.maf,drawRowBar=F,showPct =F,
          colors = vc_col3,barcode_mar = 3,
@@ -886,10 +887,12 @@ TP53_freq = round(89/312,3)
 
 ##lollipop   Figure 2C
 all3dat.CTCF.TP53f$dataset[all3dat.CTCF.TP53f$dataset=="Neuhausen"]<-"CLBCS"
+all3dat.CTCF.TP53f$Protein_Change[all3dat.CTCF.TP53f$Protein_Change2=="p.283_285del"]<-"p.R283C"
 all3dat.CTCF.TP53f$first_protein_change <- sapply(1:nrow(all3dat.CTCF.TP53f),function(i) strsplit(all3dat.CTCF.TP53f$HGVSp_Short[i], split=":")[[1]][5])
 table(all3dat.CTCF.TP53f$dataset)
 all3dat.CTCF.TP53latina <- subset(all3dat.CTCF.TP53f, race=="latina")
-
+foo <-all3dat.CTCF.TP53f%>%filter(dataset=="CLBCS" & Hugo_Symbol=="CTCF")
+foo2 <-anno312v21ftc4gene22%>%filter(Hugo_Symbol=="CTCF")
 all3dat.CTCF.latina <-subset(all3dat.CTCF.TP53latina, Hugo_Symbol=="CTCF")[,c(2,12)]
 maf.CTCF.TP53latina = read.maf(maf = all3dat.CTCF.TP53latina)
 all3dat.CTCF.TP53sn <- subset(all3dat.CTCF.TP53f, dataset=="CLBCS")
@@ -1602,6 +1605,8 @@ imgene.tumor.tcga$PAM50_Zhao <-factor(imgene.tumor.tcga$PAM50_Zhao, levels = c("
 imgene.tumor.tcga$stage <-factor(imgene.tumor.tcga$stage,levels = c("I","II","III"))
 imgene.tumor.tcga <-imgene.tumor.tcga[,-c(104,119)]
 imgene.tumor.tcga2race <-imgene.tumor.tcga %>% filter(race4 %in% c("NHW","HW"))%>%droplevels()
+str(imgene.tumor.tcga2race$race4)
+imgene.tumor.tcga2race$race4<-factor(imgene.tumor.tcga2race$race4,levels = c("HW","NHW"))
 str.imgene.tumor.tcga <-structure_df(imgene.tumor.tcga)
 
 imgene.tumor.tcga.assoc <-lapply(79:3411,function(i){
@@ -3269,6 +3274,24 @@ summary(lm(CE9 ~ SBS3cat01 + Native_American + factor(stage) + dx_age + African 
 #   PAM50Her2        0.090296   0.009842    9.17  < 2e-16 ***
 #   PAM50Basal       0.070060   0.010610    6.60  8.1e-11 ***
 #   PAM50Normal      0.024138   0.017797    1.36  0.17545  
+summary(lm(CE9 ~ SBS3cat01 + Native_American + factor(stage) + dx_age + African + PAM50,
+           data=germut824))
+# Coefficients:
+#                     Estimate  Std.Error  t value Pr(>|t|)    
+#   (Intercept)      0.0216987  0.0182560    1.19   0.2350    
+#   SBS3cat011       0.0231631  0.0092437    2.51   0.0124 *  
+#   Native_American  0.0347451  0.0139567    2.49   0.0130 *  
+#   factor(stage)2   0.0164709  0.0074743    2.20   0.0279 *  
+#   factor(stage)3   0.0143383  0.0102208    1.40   0.1611    
+#   factor(stage)4  -0.0364903  0.0125372   -2.91   0.0037 ** 
+#   dx_age           0.0000163  0.0003040    0.05   0.9572    
+#   African         -0.0220741  0.0468506   -0.47   0.6377    
+#   PAM50LumB        0.0634882  0.0080818    7.86  1.6e-14 ***
+#   PAM50Her2        0.0932685  0.0099010    9.42  < 2e-16 ***
+#   PAM50Basal       0.0730115  0.0106795    6.84  1.8e-11 ***
+#   PAM50Normal      0.0242748  0.0179633    1.35   0.1770  
+
+###almost no difference with or without TMB once PAM50 were included.
 
 ## ---------- Panel G: CE9 ~ SBS13cat01 ----------
 sbs13_min.inspire824 <- min(germut824$SBS13_v2.0_sp[germut824$SBS13cat01 == 1], na.rm = TRUE)
@@ -3328,7 +3351,7 @@ png("fig_CE9_quartiles_catSBS_TMB4f1203f.png",
     width = 5*333, height = 4.5*333, res = 300, pointsize = 9)
 Fig_CE9
 dev.off()
-
+kruskal.test(TMB ~ PAM50, data = germut824) 
 ###sensitivity test to show assocition of CE9 with SBS3 and SBS13 by count_mutation>=25 and 50
 ## =========================================================
 ## Supplementary Figure: Sensitivity analysis
@@ -4196,7 +4219,7 @@ unique(
 apo.somatic.purity<-out_apo3$res_somatic_purity
 apo.rna.purity<-out_apo3$res_rna_purity
 apo.no.purity<-out_apo3$res_no_purity
-summary(lm(L1P3b ~apobec3B.del.copy  + purity + IA + TMB + PAM50 +dx_age+stage+ dataset2, data=dat ))
+summary(lm(L1P3b ~apobec3B.del.copy  + purity + IA + TMB + PAM50 +dx_age + stage+ dataset2, data=dat ))
 
 ##covariates:"IA", "TMB", "PAM50","dataset2"
 #write.csv(apo.no.purity,"association_APOBECdel_TE_no.purity.csv", row.names = F)
@@ -4724,6 +4747,30 @@ summary(lm(te124score ~ apobec3B.del.copy + IA + TMB  + dx_age + stage + dataset
 # stage3             0.009099   0.007739    1.18    0.240    
 # stage4            -0.015674   0.011822   -1.33    0.185    
 # dataset2Inspire    0.013682   0.005313    2.58    0.010 *
+summary(lm(te124score ~ apobec3B.del.copy + IA + TMB  + dx_age + stage + PAM50 + dataset2, data =log2te.intergenic.score))
+# Call:
+#   lm(formula = te124score ~ apobec3B.del.copy + IA + TMB + dx_age + 
+#        stage + PAM50 + dataset2, data = log2te.intergenic.score)
+# 
+# Residuals:
+#   Min       1Q   Median       3Q      Max 
+# -0.12121 -0.04505 -0.00961  0.03610  0.24580 
+# 
+# Coefficients:
+#                    Estimate  Std.Error  t value Pr(>|t|)    
+# (Intercept)        0.086831   0.015293    5.68  2.1e-08 ***
+# apobec3B.del.copy  0.009633   0.004010    2.40  0.01658 *  
+# IA                 0.034611   0.014984    2.31  0.02120 *  
+# TMB                0.000226   0.000777    0.29  0.77104    
+# dx_age             0.000263   0.000248    1.06  0.28945    
+# stage2            -0.003812   0.005972   -0.64  0.52348    
+# stage3             0.002672   0.007539    0.35  0.72316    
+# stage4            -0.020614   0.011440   -1.80  0.07201 .  
+# PAM50Normal        0.058969   0.011502    5.13  3.9e-07 ***
+# PAM50LumB          0.002857   0.006324    0.45  0.65155    
+# PAM50Her2          0.049243   0.008274    5.95  4.3e-09 ***
+# PAM50Basal         0.027323   0.007913    3.45  0.00059 ***
+# dataset2Inspire    0.008695   0.005142    1.69  0.09128 .  
 log2te.intergenic.score$deletion.copy <-factor(log2te.intergenic.score$apobec3B.del.copy) 
 log2te.intergenic.score<-log2te.intergenic.score%>%filter(!is.na(apobec3B.del.copy))
 
@@ -5854,11 +5901,12 @@ res_CE10_final <- run_TE_to_CE_one_model(
   data = dat_final,
   ce_var = "CE10",
   te_col_range = 488:1539,
-  covariates = c("purity","stage","dx_age", "IA", "TMB", "PAM50","dataset2"),
+  covariates = c("purity", "IA", "TMB", "PAM50","stage","dx_age","dataset2"),
   te_annot = te_subfam,
   fdr_method = "BH"
 )
-
+sum(res_CE10_finalt$FDR<0.05)
+#
 res_CE10_final<-merge(res_CE10_final[,1:13], te_subfam, by.x="TE", by.y="repName")
 #top 1 as an example
 summary(lm(CE10 ~ L1P3b + purity + factor(stage)+ dx_age+IA + TMB + PAM50 + dataset2, data=dat_final ))
@@ -6118,8 +6166,8 @@ sum(apo.rna.purity$p_value< 0.05)
 colnames(apo.no.purity)[2:7]<-paste0(colnames(apo.no.purity)[2:7],"_HL")
 
 colnames(obs_res2)[2:3] <-paste0(colnames(obs_res2)[2:3],"_TCGA")
-obs2d <-merge(apo.no.purity, obs_res2[,1:3], by="TE")
-
+obs2d <-merge(apo.rna.purity, obs_res2[,1:3], by="TE")
+sum(obs2d$p_value<0.05)
 ###########CE9 and CE10 association with TE for TCGA
 run_TE_to_CE <- function(data,
                          ce_var = c("CE9","CE10"),
@@ -6222,13 +6270,14 @@ colnames(res_CE10.tcga)[2:11] <- paste0(colnames(res_CE10.tcga)[2:11], "_TCGA")
 ###combine tcga and COH data
 #Table_S13 <-read.csv("Table_S13.csv")
 res_CE10_final2 <-res_CE10_final
+sum(res_CE10_final2$FDR_HL<0.05)
 colnames(res_CE10_final2)[c(2:13)]<-paste0(colnames(res_CE10_final2)[c(2:13)],"_HL")
 res_CE10_2dat <-merge(res_CE10_final2[,1:13], res_CE10.tcga, by="TE")
 res_CE10_3dat <-merge(res_CE10_2dat, coeff124, by.x="TE", by.y="feature",all.x=T)
 sum(!is.na(res_CE10_3dat$coefficient))
 colnames(obs2d)[c(2:7,10,11,16:17)] <- paste0(colnames(obs2d)[c(2:7,10,11,16:17)],"_Apo")
 res_CE10_5dat <-  merge(res_CE10_3dat,obs2d[,c(1:7,10,11,16:17)], by="TE" )
-#write.csv(res_CE10_5dat, "TableS13_5dat.csv", row.names = F)
+#write.csv(res_CE10_5dat, "TableS13_5dat1214.csv", row.names = F)
 
 
 ###Copy number data, Supplemental Figure S1
@@ -6308,718 +6357,6 @@ coGisticChromPlot(gistic1 = laml.lat, gistic2 = laml.whi,
                   cytobandTxtSize = 2)
 dev.off()
 
-###########Make all 8 plots related to APOBEC3A/B deletion association#######
-# -----------------------
-# 1) Small numeric panel helper (violin + box + beeswarm)
-# -----------------------
-p11 <- make_panel(df3, "deletion.copy", ia_col,tag = "A",
-                  show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion",
-                  ylab_txt = if (ia_col == "Indigenous_American") "Indigenous American" else "Native American")
-summary(lm(CE10 ~ Native_American +factor(stage) + dx_age+ TMB + PAM50,data=df3))
-#plot(p11)
-p12 <- make_panel(df3, "deletion.copy", "SBS2",tag = "B",
-                  show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion", ylab_txt = "SBS2")
-#plot(p12)
-p22 <- make_panel(df3, "deletion.copy", "SBS13",tag = "C",
-                  show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion", ylab_txt = "SBS13")
-#plot(p22)
-# p33 <- make_panel(df3, "deletion.copy", "CE10",
-#                   show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion", ylab_txt = "CE10")
-# 
-# plot(p33)
-# # If you add custom themes/borders later, RE-APPLY legend placement after them:
-leg_fix <- theme(
-  legend.position      = c(0.3, 0.992),
-  legend.justification = c(0.5, 1),
-  legend.direction     = "vertical",
-  legend.background    = element_rect(fill = scales::alpha("white", 0.85), colour = NA),
-  legend.key           = element_blank(), 
-  legend.title         = element_text(size = 10, margin = margin(r = 4)),
-  legend.text          = element_text(size = 9))
-# line4nop2 <- line4nop +leg_fix
-# plot(line4nop2)
-# 1) Function: build DF for one mutation (no p-values needed now)
-make_trend_df <- function(x, n, scores = c(0,1,2), mutation_name) {
-  df <- data.frame(Copy  = scores,Mut   = x,Total = n
-  ) %>%
-    mutate(
-      Prop     = Mut / Total,
-      Mutation = mutation_name
-    )
-  # logistic fit for smooth line
-  fit <- glm(cbind(Mut, Total - Mut) ~ Copy,
-             data = df, family = binomial)
-  df$Fit <- predict(fit, type = "response")
-  df
-}
-df_all <- bind_rows(
-  make_trend_df(c(17, 16,  5), n, scores, "E542K"),
-  make_trend_df(c(20, 21, 12), n, scores, "E545K"),
-  make_trend_df(c(68, 41, 13), n, scores, "H1047R/L/Q/Y"),
-  make_trend_df(c(37, 38, 18), n, scores, "5 APOBEC mutations"))
-df_all$Prop <-round(df_all$Prop,2)
-df_all$Prop[df_all$Copy==1&df_all$Mutation=="H1047R/L/Q/Y"]<-0.155
-# 3) Colors
-my_cols <- c(
-  "E542K"              = "forestgreen",
-  "E545K"              = "brown4",
-  "H1047R/L/Q/Y"       = "#006ddb",
-  "5 APOBEC mutations" = "magenta")
-line4nop2 <- ggplot(df_all, aes(x = Copy, color = Mutation)) +
-  geom_point(aes(y = Prop), size = 1.6) +
-  geom_line(aes(y = Fit), linewidth = 0.6) +
-  scale_color_manual(name = "PIK3CA somatic mutation", values = my_cols) +
-  scale_x_continuous(breaks = c(0,1,2)) +
-  labs(
-    x = "Copy of APOBEC3A/B deletion",
-    y = "Frequency of mutation",
-    tag = "D"                              # <-- ADD THIS
-  ) +
-  theme_bw(base_size = 8) + 
-  mytheme0 +
-  theme(
-    plot.margin = margin(t = 3, r = 1, b = 3, l = 3),
-    legend.position = c(0.35, 0.78),
-    legend.title = element_text(size = 8.5),
-    legend.text  = element_text(size = 8),
-    legend.key.size = grid::unit(0.30, "cm"),
-    legend.spacing.y = grid::unit(0.08, "cm"),
-    legend.background = element_blank(),
-    legend.box.background = element_blank(),
-    panel.border = element_rect(
-      color = "black",fill = NA, linewidth = 0.8),
-  
-    # Panel label D
-    plot.tag = element_text(
-      face = "bold",size = 14),
-    plot.tag.position = c(0.015, 0.98)) +
-  coord_cartesian(xlim = c(0, 2))
-##figure3 apobec figure
-lay <- rbind(
-  c( 1,  2),c( 3,  4)
-)
-# plots in order 1..11
-grobs <- list(
-  p11, p12,
-  p22, line4nop2
-)
-stopifnot(max(lay, na.rm = TRUE) == length(grobs))
-# draw to the device
-gridExtra::grid.arrange(
-  grobs = grobs,
-  layout_matrix = lay,
-  widths  = c(1, 1),
-  heights = c(1, 1))
-
-png("old_Fig4apobec11182026.png",
-    width = 5*600, height = 5*600, res = 600, pointsize = 8)
-gridExtra::grid.arrange(
-  grobs = grobs,
-  layout_matrix = lay,
-  widths  = c(1, 1),
-  heights = c(1, 1))
-dev.off()
-
-############################################################
-## PANELS E-H
-## Panel E: APOBEC3A/B deletion copy vs CE10
-## Panel F: APOBEC3A/B deletion association with individual TEs
-## Panel G: Individual TE association with CE10
-## Panel H: APOBEC3A/B deletion copy vs CE10-predictive TE score
-############################################################
-## 0. Clear open graphics devices
-############################################################
-while (dev.cur() > 1) {
-  dev.off()
-}
-############################################################
-## 1. Load packages
-############################################################
-suppressPackageStartupMessages({
-  library(data.table)
-  library(ggplot2)
-  library(ggbeeswarm)
-  library(cowplot)
-  library(grid)
-})
-
-# ############################################################
-# ## 2. File paths
-# ############################################################
-# # paper_dir <- "Y:/ding/latina_BC/paper/paperwriting"
-# # #write.csv(df3,"df3.csv", row.names = F)
-# # df3_file <- file.path(paper_dir,"df3.csv")
-# # # confirm to exluded second tumor samples
-# # intersect(df3$Tumor_Sample_Barcode,second_tumors)
-# # #df3_file <-df3
-# # apo_result_file <- file.path(
-# #   paper_dir,"res.te.intergenic.apo1113.somatic_purity.csv")
-# # figure_file <- file.path(
-# #   paper_dir,
-# #   "Fig6EFGH_1113.png")
-# ############################################################
-# ## 3. Check that required objects and files exist
-# ############################################################
-# required_objects <- c(
-#   "res_CE10_final","log2te.intergenic.score")
-# missing_objects <- required_objects[
-#   !vapply(required_objects, exists, logical(1))]
-# if (length(missing_objects) > 0) {
-#   stop(
-#     "The following required object(s) are missing: ",
-#     paste(missing_objects, collapse = ", "),
-#     "\nRun the CE10-TE analysis and TE-score code first.")
-# }
-# if (!file.exists(df3_file)) {
-#   stop("Cannot find file: ", df3_file)
-# }
-# if (!file.exists(apo_result_file)) {
-#   stop("Cannot find file: ", apo_result_file)
-# }
-# #write.csv(apo.rna.purity,"association_APOBECdel_TE_rna.purity.csv", row.names = F)
-# #write.csv(apo.somatic.purity,"association_APOBECdel_TE_somatic.purity.csv", row.names = F)
-# #write.csv(apo.no.purity,"association_APOBECdel_TE_no.purity.csv", row.names = F)
-# ############################################################
-## 4. General plot theme
-############################################################
-mytheme0 <- theme(
-  strip.background = element_rect(
-    fill = "white",colour = "black"),
-  strip.text.x = element_text(
-    size = 12,colour = "brown"),
-  plot.title = element_text(
-    size = 11,colour = "brown"),
-  
-  axis.title = element_text(
-    size = 10,colour = "black"),
-  axis.text = element_text(
-    size = 9.5,colour = "black"),
-  panel.background = element_rect(
-    fill = "white",colour = "black"),
-  panel.grid.major.y = element_line(
-    colour = "grey",linetype = 1,linewidth = 0.25),
-  panel.grid.minor.y = element_line(
-    colour = "grey",linetype = 2,linewidth = 0.2
-  ),
-  panel.grid.major.x = element_blank(),
-  panel.grid.minor.x = element_blank(),
-  legend.title = element_text(size = 9.5),
-  legend.text = element_text(size = 9)
-)
-############################################################
-## 5. TE-class colors
-############################################################
-te_colors <- c(
-  "DNA"   = "magenta","LINE"  = "royalblue",
-  "LTR"   = "black","SINE"  = "brown4",
-  "SVA"   = "green","Other" = "gray70"
-)
-############################################################
-## 6. Function for Panels E and G
-############################################################
-make_group_panel <- function(
-    dat,xvar,yvar,xlab_txt,ylab_txt
-) {
-  ## Use a true independent data.frame copy
-  d <- as.data.frame(dat)
-  if (!xvar %in% colnames(d)) {
-    stop("Variable '", xvar, "' is missing from the input data.")
-  }
-  if (!yvar %in% colnames(d)) {
-    stop("Variable '", yvar, "' is missing from the input data.")
-  }
-  ## Remove rows missing the variables used in the plot
-  d <- d[!is.na(d[[xvar]]) &!is.na(d[[yvar]]),,drop = FALSE ]
-  ## Ensure deletion-copy groups are categorical
-  d[[xvar]] <- factor(as.character(d[[xvar]]),
-    levels = c("0", "1", "2"))
-  
-  deletion_colors <- c("0" = "#1f77b4","1" = "magenta","2" = "#2ca02c")
-  deletion_shapes <- c(
-    "0" = 19,"1" = 19, "2" = 19)
-  ggplot(d,aes(x = .data[[xvar]],y = .data[[yvar]])) +
-    geom_violin(width = 0.8,alpha = 0.12,
-      fill = "orange",colour = "brown4", na.rm = TRUE) +
-    ggbeeswarm::geom_quasirandom(
-      aes(colour = .data[[xvar]],
-        shape = .data[[xvar]]),
-      size = 1.4,alpha = 0.55,
-      dodge.width = 0.6,show.legend = FALSE,na.rm = TRUE
-    ) +
-    geom_boxplot(
-      width = 0.45,alpha = 0.15,
-     outlier.shape = NA,colour = "black",na.rm = TRUE) +
-    scale_colour_manual(
-      values = deletion_colors,drop = FALSE) +
-    scale_shape_manual(values = deletion_shapes,drop = FALSE) +
-    labs(
-      x = xlab_txt,y = ylab_txt) +
-    theme_classic(base_size = 8) +
-    mytheme0 +
-    theme(
-      plot.margin = margin(3, 3, 3, 3),
-      axis.text.x = element_text(size = 9.5),
-      axis.text.y = element_text(size = 9.5
-      ),
-      axis.title.x = element_text(size = 9.5,margin = margin(t = 3)
-      ),
-      axis.title.y = element_text(size = 9.5, margin = margin(r = 3)
-      )
-    )
-}
-############################################################
-## 7. Volcano-plot function for Panels F and H
-###########################################################
-make_volcano <- function(
-    res_df,
-    xlab_expr,
-    use_y = c("FDR", "P"),
-    show_other = FALSE
-) {
-  use_y <- match.arg(use_y)
-  ## Convert to independent data.frame
-  ## This prevents later data.table operations from modifying
-  ## the data stored in the ggplot object.
-  d <- as.data.frame(res_df)
-  required_columns <- c("estimate","TE_class_group")
-  if (use_y == "FDR") {
-    y_var <- "neglog10FDR"
-    y_lab <- expression(-log[10](FDR))
-  } else {
-    y_var <- "neglog10P"
-    y_lab <- expression(-log[10](P))
-  }
-  required_columns <- c(
-    required_columns,
-    y_var
-  )
-  missing_columns <- setdiff(
-    required_columns,colnames(d)
-  )
-  if (length(missing_columns) > 0) {
-    stop( "The following volcano-plot columns are missing: ",
-      paste(missing_columns, collapse = ", "))
-  }
-  ## Remove missing and nonfinite plotting values
-  d <- d[!is.na(d$estimate) &
-      is.finite(d$estimate) &
-      !is.na(d[[y_var]]) &
-      is.finite(d[[y_var]]) &
-      !is.na(d$TE_class_group),,drop = FALSE]
-  ## If Other should not be shown, remove those points
-  if (!show_other) {
-    d <- d[as.character(d$TE_class_group) != "Other", ,drop = FALSE ]
-    colors_use <- te_colors[names(te_colors) != "Other"]
-    class_levels <- c("DNA","LINE","LTR","SINE","SVA"
-    )
-  } else {
-    colors_use <- te_colors
-    class_levels <- c("DNA","LINE","LTR","SINE","SVA", "Other")
-  }
-  d$TE_class_group <- factor(
-    as.character(d$TE_class_group),
-    levels = class_levels
-  )
-  ggplot(
-    d,
-    aes(
-      x = estimate,
-      y = .data[[y_var]],
-      colour = TE_class_group
-    )
-  ) +
-    geom_point(
-      alpha = 0.8,
-      size = 1.2,
-      na.rm = TRUE
-    ) +
-    geom_hline(
-      yintercept = -log10(0.05),
-      linetype = 2,
-      colour = "gray50",
-      linewidth = 0.35
-    ) +
-    geom_vline(
-      xintercept = 0,
-      linetype = 2,
-      colour = "gray50",
-      linewidth = 0.35
-    ) +
-    scale_colour_manual(
-      values = colors_use,
-      breaks = class_levels,
-      drop = FALSE
-    ) +
-    labs(
-      x = xlab_expr,
-      y = y_lab,
-      colour = "TE class"
-    ) +
-    mytheme0 +theme(
-      plot.margin = margin(3, 3, 3, 3),
-      legend.position = c(0.02, 0.98),
-      legend.justification = c(0, 1),
-      legend.key = element_blank(),
-      legend.background = element_blank(),
-      legend.spacing.y = unit(0.08, "cm"),
-      legend.key.height = unit(  0.3,  "cm"),
-      axis.title.x = element_text(size = 9.8,
-        margin = margin(t = 3)),
-      axis.title.y = element_text(size = 9.8,
-        margin = margin(r = 2) ),
-      axis.text.y = element_text(
-        margin = margin(r = 0)
-      )
-    )
-}
-############################################################
-## 8. Panel E
-## APOBEC3A/B deletion copy vs CE10
-############################################################
-# df3 <- read.csv(
-#   df3_file,
-#   stringsAsFactors = FALSE,
-#   check.names = FALSE
-# )
-df3$deletion.copy <- factor(
-  as.character(df3$deletion.copy),
-  levels = c("0", "1", "2")
-)
-p_E <- make_group_panel(
-  dat = df3,
-  xvar = "deletion.copy",
-  yvar = "CE10",
-  xlab_txt = "Copy of APOBEC3A/B deletion",
-  ylab_txt = "CE10"
-)
-
-############################################################
-## 9. Prepare CE10-TE results for Panel G
-############################################################
-## Create a completely independent data.frame
-res_CE10_plot <- as.data.frame(res_CE10_final)
-## Confirm required columns
-required_CE10_columns <- c(
-  "TE","estimate","FDR"
-)
-missing_CE10_columns <- setdiff(
-  required_CE10_columns,
-  colnames(res_CE10_plot)
-)
-if (length(missing_CE10_columns) > 0) {
-  stop(
-    "Missing columns in res_CE10_final: ",
-    paste(missing_CE10_columns, collapse = ", ")
-  )
-}
-############################################################
-## 10. Rebuild the TE class for Panel G if needed
-############################################################
-## Convert Retroposon to SVA
-if ("repClass" %in% colnames(res_CE10_plot)) {
-  res_CE10_plot$repClass[
-    res_CE10_plot$repClass == "Retroposon"
-  ] <- "SVA"
-}
-
-## Build TE_class_group from repClass
-if ("repClass" %in% colnames(res_CE10_plot)) {
-  res_CE10_plot$TE_class_group <- ifelse(
-    res_CE10_plot$repClass %in%
-      c("DNA", "LINE", "LTR", "SINE", "SVA"),
-    res_CE10_plot$repClass,
-    "Other"
-  )
-  
-} else if (!"TE_class_group" %in% colnames(res_CE10_plot)) {
-  stop(
-    "Panel F requires either repClass or TE_class_group ",
-    "in res_CE10_final."
-  )
-}
-res_CE10_plot$TE_class_group <- factor(
-  as.character(res_CE10_plot$TE_class_group),
-  levels = c( "DNA","LINE","LTR","SINE","SVA","Other"
-  )
-)
-############################################################
-## 11. Recalculate plotting statistics for Panel G
-############################################################
-## Protect against log10(0)
-res_CE10_plot$neglog10FDR <- -log10(
-  pmax(
-    res_CE10_plot$FDR,
-    .Machine$double.xmin
-  )
-)
-## Restrict extreme values for visualization only
-## Statistical results themselves remain unchanged.
-res_CE10_plot$estimate_plot <- pmin(res_CE10_plot$estimate,0.03
-)
-# res_CE10_plot$neglog10FDR_plot <- pmin(
-#    res_CE10_plot$neglog10FDR,
-#    8
-#  )
-res_CE10_plot$neglog10FDR_plot <- res_CE10_plot$neglog10FDR
-## make_volcano expects standard column names
-res_CE10_plot$estimate_original <- res_CE10_plot$estimate
-res_CE10_plot$neglog10FDR_original <-
-  res_CE10_plot$neglog10FDR
-res_CE10_plot$estimate <- res_CE10_plot$estimate_plot
-res_CE10_plot$neglog10FDR <-
-  res_CE10_plot$neglog10FDR_plot
-############################################################
-## 12. Panel G
-## Individual TE association with CE10
-############################################################
-p_G <- make_volcano(
-  res_df = res_CE10_plot,
-  xlab_expr = expression(
-    beta~"(TE" %->% "CE10)"),
-  use_y = "FDR",
-  show_other = FALSE
-)
-############################################################
-## 13. Panel H
-## APOBEC3A/B deletion copy vs CE10-predictive TE score
-############################################################
-te_score_data <- as.data.frame(
-  log2te.intergenic.score)
-
-te_score_data$deletion.copy <- factor(
-  as.character(te_score_data$deletion.copy),
-  levels = c("0", "1", "2")
-)
-
-p_H <- make_group_panel(
-  dat = te_score_data,
-  xvar = "deletion.copy",
-  yvar = "te124score",
-  xlab_txt = "Copy of APOBEC3A/B deletion",
-  ylab_txt = "CE10-predictive TE score"
-)
-############################################################
-## 14. Read APOBEC deletion-TE results for Panel F
-############################################################
-res_apo <- apo.rna.purity
-## Make an independent data.frame for plotting
-res_apo_plot <- as.data.frame(
-  data.table::copy(res_apo)
-)
-required_apo_columns <- c(
-  "TE","estimate","p_value","repClass"
-)
-missing_apo_columns <- setdiff(
-  required_apo_columns,
-  colnames(res_apo_plot)
-)
-if (length(missing_apo_columns) > 0) {
-  stop(
-    "Missing columns in APOBEC-TE result file: ",
-    paste(missing_apo_columns, collapse = ", "))
-}
-############################################################
-## 15. Prepare Panel F plotting variables
-############################################################
-res_apo_plot$repClass[
-  res_apo_plot$repClass == "Retroposon"
-] <- "SVA"
-res_apo_plot$TE_class_group <- ifelse(
-  res_apo_plot$repClass %in%
-    c("DNA", "LINE", "LTR", "SINE", "SVA"),
-  res_apo_plot$repClass,
-  "Other"
-)
-res_apo_plot$TE_class_group <- factor(
-  res_apo_plot$TE_class_group,
-  levels = c("DNA","LINE","LTR","SINE","SVA","Other" ))
-res_apo_plot$neglog10P <- -log10(
-  pmax(
-    res_apo_plot$p_value,
-    .Machine$double.xmin
-  )
-)
-############################################################
-## 16. Panel F
-## APOBEC deletion association with individual TEs
-############################################################
-p_F <- make_volcano(
-  res_df = res_apo_plot,
-  xlab_expr = expression(
-    beta~"(APOBEC deletion" %->% "TE)"
-  ),
-  use_y = "P",
-  show_other = FALSE)
-## Move Panel F TE legend slightly upward
-p_F <- p_F +
-  theme(
-    legend.position = c(0.02, 1.02),
-    legend.justification = c(0, 1)
-  )
-############################################################
-## 17. Diagnostic checks before combining
-############################################################
-cat("\nPanel G data dimensions:\n")
-print(dim(res_CE10_plot))
-cat("\nPanel G TE-class counts:\n")
-print(
-  table(res_CE10_plot$TE_class_group,useNA = "ifany"
-  )
-)
-cat("\nPanel G number with FDR < 0.05:\n")
-print(
-  sum(res_CE10_final$FDR < 0.05,na.rm = TRUE))
-
-cat("\nPanel F data dimensions:\n")
-print(dim(res_apo_plot))
-cat("\nPanel F TE-class counts:\n")
-print(
-  table(res_apo_plot$TE_class_group,useNA = "ifany"))
-cat("\nPanel F number with P < 0.05:\n")
-print(
-  sum(res_apo_plot$p_value < 0.05,na.rm = TRUE))
-
-cat("\nRequired plotting columns:\n")
-print(
-  c(
-    Panel_G_TE_class_group =
-      "TE_class_group" %in% colnames(res_CE10_plot),
-    Panel_F_TE_class_group =
-      "TE_class_group" %in% colnames(res_apo_plot),
-    Panel_G_neglog10FDR =
-      "neglog10FDR" %in% colnames(res_CE10_plot),
-    Panel_F_neglog10P =
-      "neglog10P" %in% colnames(res_apo_plot)
-  )
-)
-
-############################################################
-## 18. Assign final margins
-############################################################
-p_E <- p_E +
-  theme(plot.margin = margin(4, 4, 2, 4))
-p_F <- p_F +
-  theme(plot.margin = margin(2, 4, 4, 4))
-p_G <- p_G +
-  theme(plot.margin = margin(4, 4, 2, 4))
-p_H <- p_H +
-  theme(plot.margin = margin(2, 4, 4, 4))
-
-############################################################
-## 19. Validate each panel before combining
-############################################################
-## ggplot_build() forces ggplot to evaluate all aesthetics.
-## The code stops here if any required variable is missing.
-invisible(ggplot_build(p_E))
-invisible(ggplot_build(p_F))
-invisible(ggplot_build(p_G))
-invisible(ggplot_build(p_H))
-cat("\nAll four plots passed ggplot_build().\n")
-############################################################
-## 20. Combine Figure 6 panels E-H
-## Layout:
-## E | F
-## G | H
-############################################################
-Fig6_EFGH <- cowplot::plot_grid(
-  p_E,p_H,p_F,p_G,
-  nrow = 2,ncol = 2,
-  align = "hv",axis = "tblr",
-  rel_widths = c(1, 1),
-  rel_heights = c(1, 1),
-  labels = c("E","F","G","H"),
-  label_size = 12,
-  label_fontface = "bold",label_x = 0.02,
-  label_y = 0.99,hjust = 0,vjust = 1)
-############################################################
-## 21. Preview in RStudio
-############################################################
-#print(Fig6_EFGH)
-############################################################
-## 22. Save publication-quality PNG
-############################################################
-png("oldEFGH.png",
-  width = 6.4 * 600,height = 5.0 * 600,
-  res = 600,pointsize = 8,bg = "white")
-print(Fig6_EFGH)
-dev.off()
-###########################################################
-## FINAL FIGURE: PANELS A-H
-##
-## Layout:
-##
-## A | B
-## C | D
-## E | F
-## G | H
-############################################################
-library(cowplot)
-# ----------------------------------------------------------
-# 1. Remove existing tags from A-D
-# ----------------------------------------------------------
-p_A <- p11 + labs(tag = NULL)
-p_B <- p12 + labs(tag = NULL)
-p_C <- p22 + labs(tag = NULL)
-p_D <- line4nop2 + labs(tag = NULL)
-
-# E-H do not currently have tags inside the ggplot objects
-p_E2 <- p_E + labs(tag = NULL)
-p_F2 <- p_F + labs(tag = NULL)
-p_G2 <- p_G + labs(tag = NULL)
-p_H2 <- p_H + labs(tag = NULL)
-# ----------------------------------------------------------
-# 2. Give all panels similar outer margins
-# ----------------------------------------------------------
-panel_margin <- theme(
-  plot.margin = margin(t = 4,r = 4,b = 4,l = 4))
-p_A <- p_A + panel_margin
-p_B <- p_B + panel_margin
-p_C <- p_C + panel_margin
-p_D <- p_D + panel_margin
-p_E2 <- p_E2 + panel_margin
-p_F2 <- p_F2 + panel_margin
-p_G2 <- p_G2 + panel_margin
-p_H2 <- p_H2 + panel_margin
-############################################################
-## Standardize border for ALL panels A-H
-############################################################
-same_border <- theme(
-panel.border = element_rect(colour = "black",fill = NA,linewidth = 0.8))
-p_A  <- p_A  + same_border
-p_B  <- p_B  + same_border
-p_C  <- p_C  + same_border
-p_D  <- p_D  + same_border
-p_E2 <- p_E2 + same_border
-p_F2 <- p_F2 + same_border
-p_G2 <- p_G2 + same_border
-p_H2 <- p_H2 + same_border
-# ----------------------------------------------------------
-# 3. Combine all 8 panels
-# ----------------------------------------------------------
-Fig_AH <- cowplot::plot_grid(
-  p_A,  p_B,p_C,  p_D,
-  p_E2, p_F2,p_G2, p_H2,
-  ncol = 2,nrow = 4,
-  align = "hv",axis = "tblr",
-  rel_widths = c(1, 1),
-  rel_heights = c(1, 1, 1, 1),
-  labels = LETTERS[1:8],
-  label_size = 14,
-  label_fontface = "bold",
-  label_x = 0.001,label_y = 0.99,
-  hjust = 0,vjust = 1)
-# ----------------------------------------------------------
-# 4. Preview
-# ----------------------------------------------------------
-#print(Fig_AH)
-# ----------------------------------------------------------
-# 5. Save 600-dpi publication figure
-# ----------------------------------------------------------
-png("Fig6_APOBEC_A_H1212.png",
-  width = 5.5 * 600,height = 8.5 * 600,
-  res = 600,pointsize = 8,bg = "white")
-print(Fig_AH)
-dev.off()
 
 ####running logistic regression to test PIK3CA-APOBEC association
 ##adjust for all covariates
@@ -7448,9 +6785,8 @@ summary(lm(CE10 ~ as.numeric(apobec3B.del.copy) + Indigenous_American + TMB + PA
 inspire.sn.rna658 <- subset(i1136.inspire.sn6,race=="latina" & count_mutation>=25)[,1:498]%>%droplevels()
 inspire.sn.rna436 <- subset(i1136.inspire.sn6,race=="latina" & count_mutation>=50)[,1:498]%>%droplevels()
 
-
-
-
+t1136 <-i1136.inspire.sn6%>%mutate(across(where(is.character), ~na_if(trimws(.), "")))
+i1072.inspire.sn6 <-t1136[which(!is.na(t1136$PAM50)),]
 i1061.inspire.sn6 <-i1136.inspire.sn6[which(!is.na(i1136.inspire.sn6$CE9)),]
 table(i1061.inspire.sn6$race);table(i1061.inspire.sn6$dataset2)
 
@@ -7675,7 +7011,7 @@ TableS12C <-i703.inspire.sn8.assoc6[,c(1,48,2:43,49:111)]%>%
 #write.csv(TableS12C, "TableS12C.csv", row.names = F,na="")
 
 i749.inspire7.assoc <-lapply(c(246:487,1540:4793),function(i){
-  #i=which(colnames(i749.inspire7)=="Macrophages.M1.CIBERSORTxLM22")
+  i=which(colnames(i749.inspire7)=="CE9")
   marker <- colnames(i749.inspire7)[i]
   
   # explicitly define the two groups
@@ -7694,9 +7030,9 @@ i749.inspire7.assoc <-lapply(c(246:487,1540:4793),function(i){
   cor359whi <-cor.test(pheno359immG[[colnames(pheno392immG)[i]]],pheno359immG$White3)
   sig.recur <- summary(glm( recurrence01 ~ eval(as.symbol(colnames(i749.inspire7)[i])) ,
                           data = pheno684immG, family = "binomial"))
-  sig.recur.adj4var <- summary(glm( recurrence01 ~ eval(as.symbol(colnames(i749.inspire7)[i])) + dx_age + race + stage + pam50.genefu ,
+  sig.recur.adj4var <- summary(glm( recurrence01 ~ eval(as.symbol(colnames(i749.inspire7)[i])) + dx_age + race + stage + pam50.genefu + Native_American,
                                     data = pheno684immG, family = "binomial"))
-  apo.recur.adj4var <- summary(glm( recurrence01 ~ apobec3B.del.copy + dx_age + race + stage + pam50.genefu ,
+  apo.recur.adj4var <- summary(glm( recurrence01 ~ apobec3B.del.copy + dx_age + race + stage + pam50.genefu + Native_American,
                                     data = pheno684immG, family = "binomial"))
   # summary(glm( recurrence01 ~ apobec3B.del.copy + dx_age + race + stage, data = pheno684immG, family = "binomial"))
   var.sig <- colnames(i749.inspire7[i])
@@ -7759,11 +7095,11 @@ i749.inspire7.assoc <-lapply(c(246:487,1540:4793),function(i){
 ########write.csv(i749.inspire7.assoc,"i749.inspire73765.assoc0826.csv", na="", row.names = F)
 
 i312clbcs7.sassoc <-lapply(c(246:487,1540:4793),function(i){
-  #i=which(colnames(i312clbcs7)=="SLAMF7")
+  i=which(colnames(i312clbcs7)=="CE10")
   sig.4var <-summary(lm(eval(as.symbol(colnames(i312clbcs7)[i])) ~ dx_age + stage + PAM50 + Native_American, data = i312clbcs7))
   cor315sig.IA <- cor.test(i312clbcs7[[colnames(i312clbcs7)[i]]],i312clbcs7$Native_American)
   cor315sig.whi <-cor.test(i312clbcs7[[colnames(i312clbcs7)[i]]],i312clbcs7$White3)
-  sig.recur.adj4var <- summary(glm(recurrence01 ~ eval(as.symbol(colnames(s305k8mut.rna9)[i])) + dx_age + stage + PAM50 + Native_American ,
+  sig.recur.adj4var <- summary(glm(recurrence01 ~ eval(as.symbol(colnames(s305k8mut.rna9)[i])) + dx_age + Native_American + stage + PAM50, 
                                    data = s305k8mut.rna9, family = "binomial"))
   apo.recur.adj4var <- summary(glm(recurrence01 ~ apobec3B.del.copy + dx_age + stage + PAM50 + Native_American ,
                                    data = s305k8mut.rna9, family = "binomial"))
@@ -8119,6 +7455,7 @@ dim(cor.all);table(cor.all$group1, cor.all$group2);head(cor.all)
 ## Panels A-F with panel labels
 ## ============================================================
 pheno751immg <-i749.inspire7
+nrow(i749.inspire7)
 pheno751immg$race <-ifelse(pheno751immg$race=="latina","Latina","Non-Hispanic White")
 
 library(ggplot2)
@@ -8328,7 +7665,7 @@ plot_C_data <- pheno684immG %>%
     !is.na(recurrence),
     !is.na(.data[[var.sig]])
   ) %>%droplevels()
-nrow(pheno684immG);nrow(plot_C_data)
+
 plot_C_data$recurrence <- factor(
   plot_C_data$recurrence,
   levels = c("No", "Yes"))
@@ -8400,7 +7737,7 @@ plot_D_data <- s305k8mut.rna9 %>%
     !is.na(recurrence),
     !is.na(.data[[var.sig]])
   ) %>%droplevels()
-
+table(s305k8mut.rna9$recurrence01)
 plot_D_data$recurrence <- factor(
   plot_D_data$recurrence,
   levels = c("No", "Yes"))
@@ -8635,6 +7972,1783 @@ ggsave(
   units = "in",dpi = 300,bg = "white"
 )
 
+
+## ============================================================
+## 20. Save vector PDF
+##
+## Recommended for manuscript submission.
+## useDingbats = FALSE improves compatibility.
+## ============================================================
+
+pdf(file ="Combined_CE9_CE10_panels_A_to_H_final1203.pdf",
+    width = 7.2,height = 8.0,onefile = TRUE,useDingbats = FALSE)
+print(final_fig_combined)
+dev.off()
+
+####################################################################################
+#selection of TE to predict CE10 using INSPIRE data set and validation in CLBCS samples
+# Create a separate dataset for TE LASSO analysis
+lasso_data <- i1136.inspire.sn6
+
+# Assign missing stage to stage 2 for this analysis only
+lasso_data$stage[is.na(lasso_data$stage)] <- "2"
+
+# Continue with the LASSO analysis
+log2te.intergenic <- lasso_data[, 1:1539] %>%
+  dplyr::filter(!is.na(MLT1K_int))
+
+log2te.intergenic$PAM50 <- factor(log2te.intergenic$PAM50, levels = c("LumA","Normal","LumB","Her2","Basal"))
+sum(is.na(log2te.intergenic$stage))
+sum(is.na(log2te.intergenic$dx_age))
+
+dat <- log2te.intergenic
+str.dat<-structure_df(dat)
+te_cols <- colnames(dat)[488:1539]
+length(te_cols)
+# make sure variable types are correct
+#dat$apobec3B.del.copy <- 2- as.numeric(dat$apobec3B.del.copy)
+dat$IA   <- as.numeric(dat$Native_American)
+dat$purity.aff  <- as.numeric(dat$purity.aff)
+dat$purity  <- as.numeric(dat$purity)
+dat$TMB               <- as.numeric(dat$TMB)
+dat$PAM50             <- factor(dat$PAM50, levels = c("LumA","Normal","LumB","Her2","Basal"))
+dat$dataset2             <- factor(dat$dataset2, levels = c("CLBCS", "Inspire"))
+dat$stage <-factor(dat$stage)
+
+library(glmnet)
+library(dplyr)
+#A. Prepare the two cohorts
+# Original data
+dat2 <- as.data.frame(dat)
+nrow(dat)
+# Preserve the original TE names before adding variables
+te_names <- colnames(dat2)[488:1539]
+
+# Check cohorts
+table(dat2$dataset2, useNA = "ifany")
+
+# Required variables
+covariates <- c("IA", "TMB", "dx_age", "stage", "PAM50")
+
+required <- c(
+  "Tumor_Sample_Barcode",
+  "dataset2","CE10",covariates,te_names
+)
+
+stopifnot(all(required %in% names(dat2)))
+stopifnot(!anyDuplicated(te_names))
+
+# Numeric conversion
+numeric_vars <- c(
+  "CE10", "IA","TMB", "dx_age", te_names)
+
+dat2[numeric_vars] <- lapply(
+  dat2[numeric_vars],
+  function(x) as.numeric(as.character(x))
+)
+
+# Factor variables
+dat2$PAM50 <- factor(
+  dat2$PAM50,
+  levels = c("LumA", "Normal", "LumB", "Her2", "Basal")
+)
+sum(is.na(dat2$PAM50))
+dat2$stage <- factor(dat2$stage)
+sum(is.na(dat2$stage))
+# Complete cases
+dat2 <- dat2[
+  complete.cases(dat2[, required]),
+  ,
+  drop = FALSE
+]
+
+# Remove nonfinite values
+finite_vars <- c("CE10", "IA", "TMB", "dx_age", te_names)
+
+dat2 <- dat2[
+  apply(
+    dat2[, finite_vars, drop = FALSE],
+    1,
+    function(x) all(is.finite(as.numeric(x)))
+  ),
+  ,
+  drop = FALSE
+]
+
+# Separate cohorts
+train <- droplevels(
+  dat2[dat2$dataset2 == "Inspire", , drop = FALSE]
+)
+
+test <- dat2[
+  dat2$dataset2 == "CLBCS",
+  ,
+  drop = FALSE
+]
+
+cat("INSPIRE samples:", nrow(train), "\n")
+cat("CLBCS samples:", nrow(test), "\n")
+cat("Total:", nrow(train) + nrow(test), "\n")
+# Start from original 668 samples
+dat_check <- as.data.frame(dat)
+
+# Use the same TE names
+te_names <- colnames(dat_check)[488:1539]
+
+# Covariates
+covariates <- c(
+  "IA", "TMB", "dx_age",
+  "stage", "PAM50"
+)
+
+required <- c(
+  "Tumor_Sample_Barcode",
+  "dataset2","CE10",covariates,
+  te_names
+)
+
+# Convert numeric variables
+numeric_vars <- c(
+  "CE10", "IA", "TMB", "dx_age",
+  te_names
+)
+
+dat_check[numeric_vars] <- lapply(
+  dat_check[numeric_vars],
+  function(x) as.numeric(as.character(x))
+)
+
+# Check missing values by variable
+missing_count <- colSums(
+  is.na(dat_check[, required, drop = FALSE])
+)
+
+# Display variables with missing values
+missing_count[missing_count > 0]
+
+##B. Construct the training and validation matrices
+# Ensure CLBCS does not contain unseen stage categories
+unseen_stage <- setdiff(
+  unique(as.character(test$stage)),
+  levels(train$stage)
+)
+
+if (length(unseen_stage) > 0) {
+  stop(
+    "CLBCS contains stage categories absent from INSPIRE: ",
+    paste(unseen_stage, collapse = ", ")
+  )
+}
+
+# Apply training stage levels to validation data
+test$stage <- factor(
+  test$stage,
+  levels = levels(train$stage)
+)
+
+# Check factor variation
+if (nlevels(train$stage) < 2) {
+  stop("INSPIRE has fewer than two stage levels.")
+}
+
+if (nlevels(droplevels(train$PAM50)) < 2) {
+  stop("INSPIRE has fewer than two PAM50 levels.")
+}
+
+# Covariate matrices
+cov_formula <- ~ IA + TMB +
+  dx_age + stage + PAM50
+
+X_cov_train <- model.matrix(
+  cov_formula,
+  data = train
+)
+
+X_cov_test <- model.matrix(
+  cov_formula,
+  data = test
+)
+
+# Remove intercept
+X_cov_train <- X_cov_train[
+  ,
+  colnames(X_cov_train) != "(Intercept)",
+  drop = FALSE
+]
+
+X_cov_test <- X_cov_test[
+  ,
+  colnames(X_cov_test) != "(Intercept)",
+  drop = FALSE
+]
+
+stopifnot(
+  identical(
+    colnames(X_cov_train),
+    colnames(X_cov_test)
+  )
+)
+
+# Remove covariate columns with no variation
+# in INSPIRE; they cannot be estimated.
+cov_sd <- apply(X_cov_train, 2, sd)
+
+keep_cov <- cov_sd > 0 & is.finite(cov_sd)
+
+if (any(!keep_cov)) {
+  cat(
+    "Nonvarying INSPIRE covariate columns:\n"
+  )
+  print(names(keep_cov)[!keep_cov])
+  
+  # Stop if a column absent in training varies in test.
+  # Such a category cannot be externally evaluated.
+  if (any(X_cov_test[, !keep_cov, drop = FALSE] != 0)) {
+    stop(
+      "CLBCS contains a covariate category ",
+      "not represented in INSPIRE."
+    )
+  }
+}
+
+X_cov_train <- X_cov_train[, keep_cov, drop = FALSE]
+X_cov_test  <- X_cov_test[, keep_cov, drop = FALSE]
+
+# TE matrices
+X_te_train <- as.matrix(
+  train[, te_names, drop = FALSE]
+)
+
+X_te_test <- as.matrix(
+  test[, te_names, drop = FALSE]
+)
+
+storage.mode(X_te_train) <- "numeric"
+storage.mode(X_te_test) <- "numeric"
+
+# Remove TEs with no variation in INSPIRE
+te_sd <- apply(X_te_train, 2, sd)
+
+keep_te <- is.finite(te_sd) & te_sd > 0
+
+X_te_train <- X_te_train[, keep_te, drop = FALSE]
+X_te_test <- X_te_test[, keep_te, drop = FALSE]
+
+cat(
+  "Candidate TEs retained:",
+  ncol(X_te_train), "\n"
+)
+
+# Combine covariates and TEs
+X_train <- cbind(X_cov_train, X_te_train)
+X_test  <- cbind(X_cov_test, X_te_test)
+
+stopifnot(
+  identical(colnames(X_train), colnames(X_test))
+)
+
+# No penalty for clinical covariates
+penalty_factor <- c(
+  rep(0, ncol(X_cov_train)),
+  rep(1, ncol(X_te_train))
+)
+
+###run LASSo using INSPIRE only
+set.seed(1)
+
+cv_inspire <- cv.glmnet(
+  x = X_train,y = train$CE10,
+  alpha = 1,
+  family = "gaussian",
+  nfolds = 10,
+  standardize = TRUE,
+  penalty.factor = penalty_factor,
+  keep = TRUE
+)
+
+# Coefficients at lambda.1se
+coef_inspire <- as.matrix(
+  coef(cv_inspire, s = "lambda.1se")
+)
+
+coef_df <- data.frame(
+  feature = rownames(coef_inspire),
+  coefficient = as.numeric(coef_inspire[, 1])
+)
+
+# Selected TE coefficients only
+te_coef <- coef_df[
+  coef_df$feature %in% colnames(X_te_train) &
+    coef_df$coefficient != 0,
+  ,
+  drop = FALSE
+]
+
+# Sort by absolute coefficient
+te_coef <- te_coef[
+  order(abs(te_coef$coefficient), decreasing = TRUE),
+  ,
+  drop = FALSE
+]
+
+cat(
+  "Number of selected TEs:",
+  nrow(te_coef), "\n"
+)
+
+head(te_coef)
+dim(te_coef)
+# Plot cross-validation
+plot(cv_inspire)
+
+###use the INSPIRE-derived coefficients to calculate a score for both INSPIRE and CLBCS.
+# Extract TE coefficients
+beta_te <- te_coef$coefficient
+names(beta_te) <- te_coef$feature
+
+if (length(beta_te) == 0) {
+  stop("No TEs selected at lambda.1se.")
+}
+
+# INSPIRE TE score
+train$TEscore_INSPIRE <- drop(
+  X_te_train[, names(beta_te), drop = FALSE] %*%
+    beta_te
+)
+
+# CLBCS TE score
+test$TEscore_INSPIRE <- drop(
+  X_te_test[, names(beta_te), drop = FALSE] %*%
+    beta_te
+)
+
+# Combine scores
+score_all <- rbind(
+  data.frame(
+    Tumor_Sample_Barcode = train$Tumor_Sample_Barcode,
+    dataset2 = "Inspire",
+    CE10 = train$CE10,
+    TEscore_INSPIRE = train$TEscore_INSPIRE
+  ),
+  data.frame(
+    Tumor_Sample_Barcode = test$Tumor_Sample_Barcode,
+    dataset2 = "CLBCS",
+    CE10 = test$CE10,
+    TEscore_INSPIRE = test$TEscore_INSPIRE
+  )
+)
+
+# Check
+head(score_all)
+table(score_all$dataset2)
+
+# 4. Evaluate external validation in CLBCS
+# We should distinguish the performance of the complete adjusted LASSO model from the 
+#association of the TE-only score with CE10.
+# A. External R² for the complete LASSO model
+# Predict CE10 in CLBCS
+pred_clbcs <- as.numeric(
+  predict(
+    cv_inspire,
+    newx = X_test,
+    s = "lambda.1se"
+  )
+)
+
+# External R2
+R2_external <- 1 -
+  sum((test$CE10 - pred_clbcs)^2) /
+  sum((test$CE10 - mean(test$CE10))^2)
+
+# RMSE
+RMSE_external <- sqrt(
+  mean((test$CE10 - pred_clbcs)^2)
+)
+
+cat("External R2:", R2_external, "\n")
+cat("External RMSE:", RMSE_external, "\n")
+
+# INSPIRE
+cor_inspire <- cor.test(
+  train$TEscore_INSPIRE,
+  train$CE10,
+  method = "pearson"
+)
+# data:  train$TEscore_INSPIRE and train$CE10
+# t = 41, df = 367, p-value <2e-16
+# alternative hypothesis: true correlation is not equal to 0
+# 95 percent confidence interval:
+#   0.884 0.921
+# sample estimates:
+#   cor 
+# 0.904 
+# CLBCS
+cor_clbcs <- cor.test(
+  test$TEscore_INSPIRE,
+  test$CE10,method = "pearson")
+
+# data:  test$TEscore_INSPIRE and test$CE10
+# t = 17, df = 291, p-value <2e-16
+# alternative hypothesis: true correlation is not equal to 0
+# 95 percent confidence interval:
+#   0.638 0.755
+# sample estimates:
+#   cor 
+# 0.701 
+cat(
+  "INSPIRE correlation:",
+  unname(cor_inspire$estimate), "\n"
+)
+
+cat(
+  "CLBCS correlation:",
+  unname(cor_clbcs$estimate), "\n"
+)
+
+print(cor_clbcs)
+#This evaluates whether the TE signature retains its relationship with CE10 in CLBCS.
+
+#You can also examine the covariate-adjusted association:
+fit_clbcs <- lm(
+  CE10 ~ TEscore_INSPIRE +
+    IA + TMB +
+    dx_age + stage + PAM50,
+  data = test
+)
+
+summary(fit_clbcs)
+# write.csv(
+#   te_coef,
+#   "INSPIRE_selected_TE_coefficients.csv",
+#   row.names = FALSE
+# )
+# 
+# write.csv(
+#   score_all,
+#   "INSPIRE_derived_TEscore_all_samples.csv",
+#   row.names = FALSE
+# )
+
+# Clinical covariates only: CLBCS
+fit0 <- lm(
+  CE10 ~ IA + TMB + dx_age +
+    stage + PAM50,
+  data = test
+)
+
+# Clinical covariates + TE score: CLBCS
+fit1 <- lm(
+  CE10 ~ TEscore_INSPIRE +
+    IA + TMB + dx_age +
+    stage + PAM50,
+  data = test
+)
+
+# Confirm sample sizes
+nobs(fit0)
+nobs(fit1)
+
+# Compare R2
+summary(fit0)$r.squared
+summary(fit1)$r.squared
+
+# Incremental R2
+summary(fit1)$r.squared -
+  summary(fit0)$r.squared
+
+# Overall test of additional TE score contribution
+anova(fit0, fit1)
+
+# Create dataframe with sample ID and 109-TE score
+# Original 668 samples
+dat_all <- as.data.frame(dat)
+
+# Extract 109 TE coefficients
+beta_te <- te_coef$coefficient
+names(beta_te) <- te_coef$feature
+te109coeff <-as.data.frame(beta_te)
+#write.csv(te109coeff,"te109coeff.csv")
+intersect(res_CE10_5dat$TE,row.names(te109coeff))
+res_CE10_6dat <-merge(res_CE10_5dat,te109coeff,by.x="TE" , by.y=0, all.x=T)
+#write.csv(res_CE10_6dat,"res_CE10_6dat.csv", row.names = F)
+
+# Extract TE expression
+X_te_all <- as.matrix(
+  dat_all[, names(beta_te), drop = FALSE]
+)
+
+storage.mode(X_te_all) <- "numeric"
+
+# Calculate 109-TE composite score
+dat_all$TE109score <- drop(
+  X_te_all %*% beta_te
+)
+
+# Create dataframe with sample ID and TE score
+TE109score_df <- dat_all[, c(
+  "Tumor_Sample_Barcode",
+  "TE109score"
+)]
+
+# Check results
+dim(TE109score_df)
+head(TE109score_df)
+
+# Check missing scores
+sum(is.na(TE109score_df$TE109score))
+
+clbcs.te <- dat_all %>% filter(dataset2=="CLBCS")
+summary(lm( CE10 ~ TE109score + IA + TMB  + dx_age + stage + PAM50, data = clbcs.te))
+# 1. Select CLBCS samples
+clbcs.te <- dat_all %>%
+  dplyr::filter(dataset2 == "CLBCS")
+
+# 2. Keep complete cases for all variables
+clbcs.complete <- clbcs.te %>%
+  dplyr::select(
+    CE10, TE109score, IA, TMB, dx_age, stage, PAM50
+  ) %>%
+  tidyr::drop_na()
+
+# 3. Model without TE109score
+fit0 <- lm(
+  CE10 ~ IA + TMB + dx_age + stage + PAM50,
+  data = clbcs.complete
+)
+
+# 4. Model with TE109score
+fit1 <- lm(
+  CE10 ~ TE109score + IA + TMB + dx_age + stage + PAM50,
+  data = clbcs.complete
+)
+
+# 5. Check sample sizes
+nobs(fit0)
+nobs(fit1)
+
+# 6. Compare R-squared
+summary(fit0)$r.squared
+#0.143
+summary(fit1)$r.squared
+#0.543
+# 7. Additional variance explained by TE109score
+summary(fit1)$r.squared - summary(fit0)$r.squared
+#0.4
+# 8. Nested model comparison
+# anova(fit0, fit1)
+#    Res.Df RSS   Df  Sum of Sq   F   Pr(>F)    
+# 1    282  2.04                            
+# 2    281  1.09  1     0.954    246  <2e-16 ***
+# We used LASSO regression to construct a composite TE expression score associated with CE10,
+# using INSPIRE (n = 369) as the training cohort and CLBCS (n = 293) for independent validation. 
+# After adjustment for Indigenous American ancestry, tumor mutational burden, age at diagnosis, 
+# tumor stage, and PAM50 subtype, LASSO selected 109 TEs from 1,052 candidate TEs using 10-fold 
+# cross-validation and the one-standard-error criterion. The composite TE score was calculated 
+# for all 668 samples across both cohorts as the weighted sum of the selected TE expression levels
+# and their INSPIRE-derived LASSO coefficients. The selected TEs and their coefficients were 
+# applied to CLBCS without refitting.
+# 
+# Using INSPIRE as the training cohort, LASSO regression selected 109 TEs associated with CE10. 
+# The resulting composite TE score was independently validated in CLBCS, where it explained an 
+# additional 40.0% of CE10 variance beyond Indigenous American ancestry, TMB, 
+# age at diagnosis, tumor stage, and PAM50 subtype (ΔR² = 0.400, P < 2 × 10⁻¹⁶).
+
+summary(lm(TE109score ~ apobec3B.del.copy + IA + TMB  + dx_age + stage + PAM50 + dataset2, data =dat_all))
+# Call:
+#   lm(formula = TE109score ~ apobec3B.del.copy + IA + TMB + dx_age + 
+#        stage + PAM50 + dataset2, data = dat_all)
+# 
+# Residuals:
+#   Min      1Q  Median      3Q     Max 
+# -0.5263 -0.0458 -0.0074  0.0396  0.2694 
+# 
+# Coefficients:
+#   Estimate Std. Error t value Pr(>|t|)    
+# (Intercept)       -0.048044   0.017261   -2.78   0.0055 ** 
+#   apobec3B.del.copy  0.012223   0.004526    2.70   0.0071 ** 
+#   IA                 0.023217   0.016912    1.37   0.1703    
+#   TMB                0.000191   0.000877    0.22   0.8274    
+#   dx_age             0.000348   0.000280    1.24   0.2144    
+#   stage2            -0.003935   0.006740   -0.58   0.5595    
+#   stage3            -0.003340   0.008509   -0.39   0.6948    
+#   stage4            -0.024836   0.012912   -1.92   0.0549 .  
+#   PAM50Normal        0.061277   0.012982    4.72  2.9e-06 ***
+#   PAM50LumB         -0.005255   0.007138   -0.74   0.4619    
+#   PAM50Her2          0.047326   0.009339    5.07  5.3e-07 ***
+#   PAM50Basal         0.029386   0.008931    3.29   0.0011 ** 
+#   dataset2Inspire    0.030815   0.005803    5.31  1.5e-07 ***
+
+# Using the INSPIRE-derived 109-TE composite score, we observed a significant positive association 
+# with APOBEC3B deletion copy number across the combined INSPIRE and CLBCS cohorts
+# (β = 0.0122, P = 0.0071), after adjustment for Indigenous American ancestry, TMB,
+# age at diagnosis, tumor stage, PAM50 subtype, and study cohort.
+
+library(glmnet)
+library(dplyr)
+
+############################################################
+# A. Reverse training and validation datasets
+# CLBCS = training
+# INSPIRE = validation
+############################################################
+train_clbcs <- droplevels(
+  dat2[dat2$dataset2 == "CLBCS", , drop = FALSE])
+
+test_inspire <- dat2[
+  dat2$dataset2 == "Inspire",,drop = FALSE]
+
+cat("CLBCS training:", nrow(train_clbcs), "\n")
+cat("INSPIRE validation:", nrow(test_inspire), "\n")
+
+############################################################
+# B. Construct covariate matrices
+############################################################
+# Ensure INSPIRE stage categories exist in CLBCS
+unseen_stage <- setdiff(
+  unique(as.character(test_inspire$stage)),
+  levels(train_clbcs$stage)
+)
+
+if (length(unseen_stage) > 0) {
+  stop(
+    "INSPIRE contains stage categories absent from CLBCS: ",
+    paste(unseen_stage, collapse = ", ")
+  )
+}
+
+# Apply training stage levels
+test_inspire$stage <- factor(
+  test_inspire$stage,
+  levels = levels(train_clbcs$stage)
+)
+
+# Check factor variation
+if (nlevels(train_clbcs$stage) < 2) {
+  stop("CLBCS has fewer than two stage levels.")
+}
+
+if (nlevels(droplevels(train_clbcs$PAM50)) < 2) {
+  stop("CLBCS has fewer than two PAM50 levels.")
+}
+
+# Covariate formula
+cov_formula <- ~ IA + TMB + dx_age + stage + PAM50
+X_cov_train_clbcs <- model.matrix(cov_formula,data = train_clbcs)
+X_cov_test_inspire <- model.matrix(cov_formula,data = test_inspire)
+
+# Remove intercept
+X_cov_train_clbcs <- X_cov_train_clbcs[,
+  colnames(X_cov_train_clbcs) != "(Intercept)",
+  drop = FALSE]
+
+X_cov_test_inspire <- X_cov_test_inspire[,
+  colnames(X_cov_test_inspire) != "(Intercept)",
+  drop = FALSE]
+
+stopifnot(
+  identical(
+    colnames(X_cov_train_clbcs),
+    colnames(X_cov_test_inspire)
+  )
+)
+
+# Remove nonvarying covariates in CLBCS
+cov_sd <- apply(X_cov_train_clbcs, 2, sd)
+
+keep_cov <- is.finite(cov_sd) & cov_sd > 0
+
+if (any(!keep_cov)) {
+  
+  cat("Nonvarying CLBCS covariate columns:\n")
+  print(names(keep_cov)[!keep_cov])
+  
+  if (any(X_cov_test_inspire[
+    , !keep_cov, drop = FALSE
+  ] != 0)) {
+    stop(
+      "INSPIRE contains a covariate category ",
+      "not represented in CLBCS."
+    )
+  }
+}
+
+X_cov_train_clbcs <- X_cov_train_clbcs[
+  , keep_cov, drop = FALSE
+]
+
+X_cov_test_inspire <- X_cov_test_inspire[
+  , keep_cov, drop = FALSE
+]
+
+############################################################
+# C. Construct TE matrices
+############################################################
+X_te_train_clbcs <- as.matrix(
+  train_clbcs[, te_names, drop = FALSE]
+)
+
+X_te_test_inspire <- as.matrix(
+  test_inspire[, te_names, drop = FALSE]
+)
+
+storage.mode(X_te_train_clbcs) <- "numeric"
+storage.mode(X_te_test_inspire) <- "numeric"
+
+# Remove TEs with no variation in CLBCS
+te_sd <- apply(X_te_train_clbcs, 2, sd)
+
+keep_te <- is.finite(te_sd) & te_sd > 0
+
+X_te_train_clbcs <- X_te_train_clbcs[
+  , keep_te, drop = FALSE
+]
+
+X_te_test_inspire <- X_te_test_inspire[
+  , keep_te, drop = FALSE
+]
+
+cat(
+  "Candidate TEs retained:",
+  ncol(X_te_train_clbcs), "\n"
+)
+
+############################################################
+# D. Combine covariates and TEs
+############################################################
+X_train_clbcs <- cbind(
+  X_cov_train_clbcs,
+  X_te_train_clbcs
+)
+
+X_test_inspire <- cbind(
+  X_cov_test_inspire,
+  X_te_test_inspire
+)
+
+stopifnot(
+  identical(
+    colnames(X_train_clbcs),
+    colnames(X_test_inspire)
+  )
+)
+
+# No penalty for clinical covariates
+penalty_factor_clbcs <- c(
+  rep(0, ncol(X_cov_train_clbcs)),
+  rep(1, ncol(X_te_train_clbcs))
+)
+
+############################################################
+# E. Run LASSO using CLBCS as training
+############################################################
+set.seed(1)
+
+cv_clbcs <- cv.glmnet(
+  x = X_train_clbcs,
+  y = train_clbcs$CE10,
+  alpha = 1,
+  family = "gaussian",
+  nfolds = 10,
+  standardize = TRUE,
+  penalty.factor = penalty_factor_clbcs,
+  keep = TRUE
+)
+
+############################################################
+# F. Extract CLBCS-selected TEs
+############################################################
+coef_clbcs <- as.matrix(
+  coef(cv_clbcs, s = "lambda.1se")
+)
+
+coef_df_clbcs <- data.frame(
+  feature = rownames(coef_clbcs),
+  coefficient = as.numeric(coef_clbcs[, 1])
+)
+
+# Selected TE coefficients only
+te_coef_clbcs <- coef_df_clbcs[
+  coef_df_clbcs$feature %in%
+    colnames(X_te_train_clbcs) &
+    coef_df_clbcs$coefficient != 0,
+  ,
+  drop = FALSE
+]
+
+# Sort by absolute coefficient
+te_coef_clbcs <- te_coef_clbcs[
+  order(
+    abs(te_coef_clbcs$coefficient),
+    decreasing = TRUE
+  ),
+  ,
+  drop = FALSE
+]
+
+cat(
+  "Number of CLBCS-selected TEs:",
+  nrow(te_coef_clbcs), "\n"
+)
+head(te_coef_clbcs)
+dim(te_coef_clbcs)
+# Save CLBCS-selected TE coefficients
+teCLBCScoeff <- te_coef_clbcs
+
+############################################################
+# G. Calculate TE-only scores for INSPIRE
+############################################################
+beta_te_clbcs <- te_coef_clbcs$coefficient
+names(beta_te_clbcs) <- te_coef_clbcs$feature
+
+if (length(beta_te_clbcs) == 0) {
+  stop("No TEs selected at lambda.1se.")
+}
+
+# INSPIRE TE-only score
+test_inspire$TEscore_CLBCS <- drop(
+  X_te_test_inspire[, names(beta_te_clbcs), drop = FALSE] %*% beta_te_clbcs
+)
+
+# CLBCS TE-only score (training samples)
+train_clbcs$TEscore_CLBCS <- drop(
+  X_te_train_clbcs[
+    , names(beta_te_clbcs), drop = FALSE
+  ] %*% beta_te_clbcs
+)
+
+############################################################
+# H. Predict CE10 in INSPIRE using complete LASSO model
+#including covariates
+############################################################
+pred_inspire <- as.numeric(
+  predict(
+    cv_clbcs,
+    newx = X_test_inspire,
+    s = "lambda.1se"
+  )
+)
+
+# RMSE
+RMSE_external_inspire <- sqrt(
+  mean((test_inspire$CE10 - pred_inspire)^2)
+)
+
+cat("External RMSE:", RMSE_external_inspire, "\n")
+
+# Clinical covariates only
+fit0_inspire <- lm(
+  CE10 ~ IA + TMB + dx_age +
+    stage + PAM50,
+  data = test_inspire
+)
+
+# Clinical covariates + TE score
+fit1_inspire <- lm(
+  CE10 ~ TEscore_CLBCS +
+    IA + TMB + dx_age +
+    stage + PAM50,
+  data = test_inspire
+)
+
+# Check sample sizes
+nobs(fit0_inspire)
+nobs(fit1_inspire)
+
+# R2 for clinical covariates only
+summary(fit0_inspire)$r.squared
+
+# R2 for clinical covariates + TE score
+summary(fit1_inspire)$r.squared
+
+# Incremental R2
+summary(fit1_inspire)$r.squared -
+  summary(fit0_inspire)$r.squared
+# Using CLBCS as the training cohort,  LASSO selected 52 TEs. 
+# When applying these coefficients to the independent INSPIRE cohort, 
+# the resulting TE-derived score explained an additional 25.7% of CE10 variance, 
+# beyond the clinical covariates (IA, TMB, dx_age, stage,PAM50).
+# Statistical significance
+anova(fit0_inspire, fit1_inspire)
+
+# Correlation between complete predicted and observed CE10
+cor.test(
+  pred_inspire,
+  test_inspire$CE10
+)
+
+# Correlation between TE-only score and observed CE10
+cor.test(
+  test_inspire$TEscore_CLBCS,
+  test_inspire$CE10)
+
+############################################################
+# Combine out-of-sample TE scores
+############################################################
+# CLBCS: predicted using INSPIRE-trained model
+TEscore_CLBCS <- data.frame(
+  Tumor_Sample_Barcode =
+    test$Tumor_Sample_Barcode,
+  
+  dataset2 = "CLBCS",
+  
+  CE10 = test$CE10,
+  
+  TEscore = test$TEscore_INSPIRE
+)
+
+# INSPIRE: predicted using CLBCS-trained model
+TEscore_INSPIRE_only <- data.frame(
+  Tumor_Sample_Barcode =
+    test_inspire$Tumor_Sample_Barcode,
+  dataset2 = "Inspire",
+  CE10 = test_inspire$CE10,
+  TEscore = test_inspire$TEscore_CLBCS)
+
+# Combine
+TEscore_combined <- dplyr::bind_rows(
+  TEscore_CLBCS,TEscore_INSPIRE_only)
+
+# Check
+table(TEscore_combined$dataset2)
+nrow(TEscore_combined)
+View(TEscore_combined)
+
+# Number of TEs selected by CLBCS
+nrow(te_coef_clbcs)
+
+str.dat<-structure_df(dat)
+dat4 <-merge(dat,TEscore_combined[,c(1,4)] , by="Tumor_Sample_Barcode")
+
+#how much variance of CE10 got explained from the combined CE10-predictive TE score
+# Model without TEscore
+fit0_all <- lm(
+  CE10 ~ IA + TMB + dx_age +
+    stage + PAM50 + dataset2,
+  data = dat4
+)
+
+# Model with TEscore
+fit1_all <- lm(
+  CE10 ~ TEscore +
+    IA + TMB + dx_age +
+    stage + PAM50 + dataset2,
+  data = dat4
+)
+
+# Check sample sizes
+nobs(fit0_all)
+nobs(fit1_all)
+
+# R2
+summary(fit0_all)$r.squared
+summary(fit1_all)$r.squared
+
+# Additional R2 explained by TEscore
+summary(fit1_all)$r.squared -
+  summary(fit0_all)$r.squared
+
+# Statistical significance
+anova(fit0_all, fit1_all)
+
+#
+fit2_all <- lm(
+  CE10 ~ TEscore * dataset2 +
+    IA + TMB + dx_age + stage + PAM50,
+  data = dat4
+)
+
+anova(fit1_all, fit2_all)
+> fit2_all <- lm(
+  +   CE10 ~ TEscore * dataset2 +
+    +     IA + TMB + dx_age + stage + PAM50,
+  +   data = dat4
+  + )
+> anova(fit1_all, fit2_all)
+# Analysis of Variance Table
+# 
+# Model 1: CE10 ~ TEscore + IA + TMB + dx_age + stage + PAM50 + dataset2
+# Model 2: CE10 ~ TEscore * dataset2 + IA + TMB + dx_age + stage + PAM50
+#   Res.DfRSS Df Sum of Sq    F    Pr(>F)  
+# 1    649 3.60                           
+# 2    648 3.58  1    0.0151 2.73  0.099 .
+
+
+summary(lm( CE10 ~ TEscore + IA + TMB  + dx_age + stage + PAM50 + dataset2, data = dat4))
+summary(lm(TEscore ~ apobec3B.del.copy + IA + TMB  + dx_age + stage + PAM50 + dataset2, data =dat4))
+# Coefficients:
+#   Estimate Std. Error t value Pr(>|t|)    
+# (Intercept)       -0.027320   0.017939   -1.52   0.1283    
+# apobec3B.del.copy  0.012224   0.004698    2.60   0.0095 ** 
+# IA                 0.026051   0.017580    1.48   0.1389    
+# TMB                0.001521   0.000910    1.67   0.0950 .  
+# dx_age            -0.000184   0.000292   -0.63   0.5281    
+# stage2            -0.003856   0.007005   -0.55   0.5822    
+# stage3            -0.002246   0.008827   -0.25   0.7993    
+# stage4            -0.014490   0.013497   -1.07   0.2834    
+# PAM50Normal        0.062481   0.013439    4.65 0.000004 ***
+# PAM50LumB          0.000194   0.007409    0.03   0.9792    
+# PAM50Her2          0.039178   0.009712    4.03 0.000061 ***
+# PAM50Basal         0.034752   0.009303    3.74   0.0002 ***
+# dataset2Inspire    0.141303   0.006026   23.45  < 2e-16 ***
+dim(te_coef_clbcs)
+res_CE10_7dat <-merge(res_CE10_6dat,te_coef_clbcs,by.x="TE" , by.y="feature", all.x=T)
+sum(!is.na(res_CE10_7dat$beta_te))
+sum(!is.na(res_CE10_7dat$coefficient.y))
+colnames(res_CE10_7dat)[39:40]<-c("coefficent_INSPIRE_derived_TE109", "coefficent_CLBCS_derived_TE52")
+#write.csv(res_CE10_7dat,"res_CE10_7dat.csv", row.names = F)
+
+#######mediation analysis#####################
+# make sure types are correct
+dat_all$PAM50 <- factor(dat_all$PAM50, levels = c("LumA","Normal","LumB","Her2","Basal"))
+
+library(mediation)
+dat5 <-dat4[,c("CE10","apobec3B.del.copy", "IA","dx_age", "stage", "TMB", "PAM50","TEscore","dataset2")]%>%filter(!is.na(CE10) & !is.na(apobec3B.del.copy))
+dat5$apobec3B.del.copy <- as.numeric(as.character(dat5$apobec3B.del.copy))
+med_model <- lm(TEscore ~ apobec3B.del.copy + IA + TMB +dx_age +stage +PAM50 + dataset2, data = dat5)
+summary(med_model)
+out_model <- lm(CE10 ~ TEscore + apobec3B.del.copy + IA + TMB  + dx_age + stage +PAM50+ dataset2, 
+                data = dat5)
+summary(out_model)
+med_out <- mediate(
+  med_model,out_model,
+  treat = "apobec3B.del.copy",
+  mediator = "TEscore",
+  boot = TRUE,sims = 2000)
+
+summary(med_out)
+# To investigate whether TE expression patterns might contribute to the association between 
+# APOBEC3B deletion and CE10, we performed an exploratory mediation analysis using cross-cohort 
+# TE-derived CE10 scores generated by bidirectional LASSO regression. After adjustment for genetic 
+# ancestry, tumor mutational burden, age at diagnosis, stage, PAM50 subtype, and cohort, the estimated
+# indirect effect through the TE-derived score was statistically significant 
+# (ACME = 0.00871, 95% CI: 0.00255–0.01482, P = 0.009), whereas the direct effect was not significant
+# (ADE = 0.00667, P = 0.169). These findings suggest a potential indirect association
+# involving TE expression patterns, although causal mediation cannot be established from 
+# these observational analyses.
+# Sample Size Used: 659 
+med_df <- data.frame(
+  Effect = c("ACME", "ADE", "Total Effect", "Proportion Mediated"),
+  
+  Estimate = c(
+    med_out$d0,
+    med_out$z0,
+    med_out$tau.coef,
+    med_out$n0),
+  
+  CI_lower = c(
+    med_out$d0.ci[1],
+    med_out$z0.ci[1],
+    med_out$tau.ci[1],
+    med_out$n0.ci[1]),
+  
+  CI_upper = c(
+    med_out$d0.ci[2],
+    med_out$z0.ci[2],
+    med_out$tau.ci[2],
+    med_out$n0.ci[2]),
+  
+  p_value = c(
+    med_out$d0.p,
+    med_out$z0.p,
+    med_out$tau.p,
+    med_out$n0.p))
+
+write.csv(med_df,"mediation_results_TE109n52score.csv",row.names = FALSE)
+
+dat5$deletion.copy <-factor(dat5$apobec3B.del.copy)
+dat6<-dat5%>%filter(!is.na(apobec3B.del.copy) & TEscore > -0.25)
+tescore.apo <- make_panel(dat6, "deletion.copy", "TEscore", tag = "H",
+                          show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion", 
+                          ylab_txt = "CE10-predictive TE score")
+png("Y:/ding/latina_BC/paper/paperwriting/Figure_TE109n52score.apo1216f1.png",
+    width = 6*600, height = 6*600, res = 600, pointsize = 8)
+print(tescore.apo)
+dev.off()
+
+###########Make all 8 plots related to APOBEC3A/B deletion association#######
+# Figure 6
+# 1) Small numeric panel helper (violin + box + beeswarm)
+# -----------------------
+p11 <- make_panel(df3, "deletion.copy", ia_col,tag = "A",
+                  show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion",
+                  ylab_txt = if (ia_col == "Indigenous_American") "Indigenous American" else "Native American")
+summary(lm(CE10 ~ Native_American +factor(stage) + dx_age+ TMB + PAM50,data=df3))
+#plot(p11)
+p12 <- make_panel(df3, "deletion.copy", "SBS2",tag = "B",
+                  show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion", ylab_txt = "SBS2")
+#plot(p12)
+p22 <- make_panel(df3, "deletion.copy", "SBS13",tag = "C",
+                  show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion", ylab_txt = "SBS13")
+#plot(p22)
+# p33 <- make_panel(df3, "deletion.copy", "CE10",
+#                   show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion", ylab_txt = "CE10")
+# 
+# plot(p33)
+# # If you add custom themes/borders later, RE-APPLY legend placement after them:
+leg_fix <- theme(
+  legend.position      = c(0.3, 0.992),
+  legend.justification = c(0.5, 1),
+  legend.direction     = "vertical",
+  legend.background    = element_rect(fill = scales::alpha("white", 0.85), colour = NA),
+  legend.key           = element_blank(), 
+  legend.title         = element_text(size = 10, margin = margin(r = 4)),
+  legend.text          = element_text(size = 9))
+# line4nop2 <- line4nop +leg_fix
+# plot(line4nop2)
+# 1) Function: build DF for one mutation (no p-values needed now)
+make_trend_df <- function(x, n, scores = c(0,1,2), mutation_name) {
+  df <- data.frame(Copy  = scores,Mut   = x,Total = n
+  ) %>%
+    mutate(
+      Prop     = Mut / Total,
+      Mutation = mutation_name
+    )
+  # logistic fit for smooth line
+  fit <- glm(cbind(Mut, Total - Mut) ~ Copy,
+             data = df, family = binomial)
+  df$Fit <- predict(fit, type = "response")
+  df
+}
+df_all <- bind_rows(
+  make_trend_df(c(17, 16,  5), n, scores, "E542K"),
+  make_trend_df(c(20, 21, 12), n, scores, "E545K"),
+  make_trend_df(c(68, 41, 13), n, scores, "H1047R/L/Q/Y"),
+  make_trend_df(c(37, 38, 18), n, scores, "5 APOBEC mutations"))
+df_all$Prop <-round(df_all$Prop,2)
+df_all$Prop[df_all$Copy==1&df_all$Mutation=="H1047R/L/Q/Y"]<-0.155
+# 3) Colors
+my_cols <- c(
+  "E542K"              = "forestgreen",
+  "E545K"              = "brown4",
+  "H1047R/L/Q/Y"       = "#006ddb",
+  "5 APOBEC mutations" = "magenta")
+line4nop2 <- ggplot(df_all, aes(x = Copy, color = Mutation)) +
+  geom_point(aes(y = Prop), size = 1.6) +
+  geom_line(aes(y = Fit), linewidth = 0.6) +
+  scale_color_manual(name = "PIK3CA somatic mutation", values = my_cols) +
+  scale_x_continuous(breaks = c(0,1,2)) +
+  labs(
+    x = "Copy of APOBEC3A/B deletion",
+    y = "Frequency of mutation",
+    tag = "D"                              # <-- ADD THIS
+  ) +
+  theme_bw(base_size = 8) + 
+  mytheme0 +
+  theme(
+    plot.margin = margin(t = 3, r = 1, b = 3, l = 3),
+    legend.position = c(0.35, 0.78),
+    legend.title = element_text(size = 8.5),
+    legend.text  = element_text(size = 8),
+    legend.key.size = grid::unit(0.30, "cm"),
+    legend.spacing.y = grid::unit(0.08, "cm"),
+    legend.background = element_blank(),
+    legend.box.background = element_blank(),
+    panel.border = element_rect(
+      color = "black",fill = NA, linewidth = 0.8),
+    
+    # Panel label D
+    plot.tag = element_text(
+      face = "bold",size = 14),
+    plot.tag.position = c(0.015, 0.98)) +
+  coord_cartesian(xlim = c(0, 2))
+##figure3 apobec figure
+lay <- rbind(
+  c( 1,  2),c( 3,  4)
+)
+# plots in order 1..11
+grobs <- list(
+  p11, p12,
+  p22, line4nop2
+)
+stopifnot(max(lay, na.rm = TRUE) == length(grobs))
+# draw to the device
+gridExtra::grid.arrange(
+  grobs = grobs,
+  layout_matrix = lay,
+  widths  = c(1, 1),
+  heights = c(1, 1))
+
+png("old_Fig4apobec11182026.png",
+    width = 5*600, height = 5*600, res = 600, pointsize = 8)
+gridExtra::grid.arrange(
+  grobs = grobs,
+  layout_matrix = lay,
+  widths  = c(1, 1),
+  heights = c(1, 1))
+dev.off()
+
+############################################################
+## PANELS E-H
+## Panel E: APOBEC3A/B deletion copy vs CE10
+## Panel F: APOBEC3A/B deletion association with individual TEs
+## Panel G: Individual TE association with CE10
+## Panel H: APOBEC3A/B deletion copy vs CE10-predictive TE score
+############################################################
+## 0. Clear open graphics devices
+############################################################
+while (dev.cur() > 1) {
+  dev.off()
+}
+############################################################
+## 1. Load packages
+############################################################
+suppressPackageStartupMessages({
+  library(data.table)
+  library(ggplot2)
+  library(ggbeeswarm)
+  library(cowplot)
+  library(grid)
+})
+
+
+# ############################################################
+## 4. General plot theme
+############################################################
+mytheme0 <- theme(
+  strip.background = element_rect(
+    fill = "white",colour = "black"),
+  strip.text.x = element_text(
+    size = 12,colour = "brown"),
+  plot.title = element_text(
+    size = 11,colour = "brown"),
+  
+  axis.title = element_text(
+    size = 10,colour = "black"),
+  axis.text = element_text(
+    size = 9.5,colour = "black"),
+  panel.background = element_rect(
+    fill = "white",colour = "black"),
+  panel.grid.major.y = element_line(
+    colour = "grey",linetype = 1,linewidth = 0.25),
+  panel.grid.minor.y = element_line(
+    colour = "grey",linetype = 2,linewidth = 0.2
+  ),
+  panel.grid.major.x = element_blank(),
+  panel.grid.minor.x = element_blank(),
+  legend.title = element_text(size = 9.5),
+  legend.text = element_text(size = 9)
+)
+############################################################
+## 5. TE-class colors
+############################################################
+te_colors <- c(
+  "DNA"   = "magenta","LINE"  = "royalblue",
+  "LTR"   = "black","SINE"  = "brown4",
+  "SVA"   = "green","Other" = "gray70"
+)
+############################################################
+## 6. Function for Panels E and H
+############################################################
+make_group_panel <- function(
+    dat,xvar,yvar,xlab_txt,ylab_txt
+) {
+  ## Use a true independent data.frame copy
+  d <- as.data.frame(dat)
+  if (!xvar %in% colnames(d)) {
+    stop("Variable '", xvar, "' is missing from the input data.")
+  }
+  if (!yvar %in% colnames(d)) {
+    stop("Variable '", yvar, "' is missing from the input data.")
+  }
+  ## Remove rows missing the variables used in the plot
+  d <- d[!is.na(d[[xvar]]) &!is.na(d[[yvar]]),,drop = FALSE ]
+  ## Ensure deletion-copy groups are categorical
+  d[[xvar]] <- factor(as.character(d[[xvar]]),
+                      levels = c("0", "1", "2"))
+  
+  deletion_colors <- c("0" = "#1f77b4","1" = "magenta","2" = "#2ca02c")
+  deletion_shapes <- c(
+    "0" = 19,"1" = 19, "2" = 19)
+  ggplot(d,aes(x = .data[[xvar]],y = .data[[yvar]])) +
+    geom_violin(width = 0.8,alpha = 0.12,
+                fill = "orange",colour = "brown4", na.rm = TRUE) +
+    ggbeeswarm::geom_quasirandom(
+      aes(colour = .data[[xvar]],
+          shape = .data[[xvar]]),
+      size = 1.4,alpha = 0.55,
+      dodge.width = 0.6,show.legend = FALSE,na.rm = TRUE
+    ) +
+    geom_boxplot(
+      width = 0.45,alpha = 0.15,
+      outlier.shape = NA,colour = "black",na.rm = TRUE) +
+    scale_colour_manual(
+      values = deletion_colors,drop = FALSE) +
+    scale_shape_manual(values = deletion_shapes,drop = FALSE) +
+    labs(
+      x = xlab_txt,y = ylab_txt) +
+    theme_classic(base_size = 8) +
+    mytheme0 +
+    theme(
+      plot.margin = margin(3, 3, 3, 3),
+      axis.text.x = element_text(size = 9.5),
+      axis.text.y = element_text(size = 9.5
+      ),
+      axis.title.x = element_text(size = 9.5,margin = margin(t = 3)
+      ),
+      axis.title.y = element_text(size = 9.5, margin = margin(r = 3)
+      )
+    )
+}
+############################################################
+## 7. Volcano-plot function for Panels F and G
+###########################################################
+make_volcano <- function(
+    res_df,
+    xlab_expr,
+    use_y = c("FDR", "P"),
+    show_other = FALSE
+) {
+  use_y <- match.arg(use_y)
+  ## Convert to independent data.frame
+  ## This prevents later data.table operations from modifying
+  ## the data stored in the ggplot object.
+  d <- as.data.frame(res_df)
+  required_columns <- c("estimate","TE_class_group")
+  if (use_y == "FDR") {
+    y_var <- "neglog10FDR"
+    y_lab <- expression(-log[10](FDR))
+  } else {
+    y_var <- "neglog10P"
+    y_lab <- expression(-log[10](P))
+  }
+  required_columns <- c(
+    required_columns,
+    y_var
+  )
+  missing_columns <- setdiff(
+    required_columns,colnames(d)
+  )
+  if (length(missing_columns) > 0) {
+    stop( "The following volcano-plot columns are missing: ",
+          paste(missing_columns, collapse = ", "))
+  }
+  ## Remove missing and nonfinite plotting values
+  d <- d[!is.na(d$estimate) &
+           is.finite(d$estimate) &
+           !is.na(d[[y_var]]) &
+           is.finite(d[[y_var]]) &
+           !is.na(d$TE_class_group),,drop = FALSE]
+  ## If Other should not be shown, remove those points
+  if (!show_other) {
+    d <- d[as.character(d$TE_class_group) != "Other", ,drop = FALSE ]
+    colors_use <- te_colors[names(te_colors) != "Other"]
+    class_levels <- c("DNA","LINE","LTR","SINE","SVA"
+    )
+  } else {
+    colors_use <- te_colors
+    class_levels <- c("DNA","LINE","LTR","SINE","SVA", "Other")
+  }
+  d$TE_class_group <- factor(
+    as.character(d$TE_class_group),
+    levels = class_levels
+  )
+  ggplot(
+    d,
+    aes(
+      x = estimate,
+      y = .data[[y_var]],
+      colour = TE_class_group
+    )
+  ) +
+    geom_point(
+      alpha = 0.8,
+      size = 1.2,
+      na.rm = TRUE
+    ) +
+    geom_hline(
+      yintercept = -log10(0.05),
+      linetype = 2,
+      colour = "gray50",
+      linewidth = 0.35
+    ) +
+    geom_vline(
+      xintercept = 0,
+      linetype = 2,
+      colour = "gray50",
+      linewidth = 0.35
+    ) +
+    scale_colour_manual(
+      values = colors_use,
+      breaks = class_levels,
+      drop = FALSE
+    ) +
+    labs(
+      x = xlab_expr,
+      y = y_lab,
+      colour = "TE class"
+    ) +
+    mytheme0 +theme(
+      plot.margin = margin(3, 3, 3, 3),
+      legend.position = c(0.02, 0.98),
+      legend.justification = c(0, 1),
+      legend.key = element_blank(),
+      legend.background = element_blank(),
+      legend.spacing.y = unit(0.08, "cm"),
+      legend.key.height = unit(  0.3,  "cm"),
+      axis.title.x = element_text(size = 9.8,
+                                  margin = margin(t = 3)),
+      axis.title.y = element_text(size = 9.8,
+                                  margin = margin(r = 2) ),
+      axis.text.y = element_text(
+        margin = margin(r = 0)
+      )
+    )
+}
+############################################################
+## 8. Panel E
+## APOBEC3A/B deletion copy vs CE10
+############################################################
+# df3 <- read.csv(
+#   df3_file,
+#   stringsAsFactors = FALSE,
+#   check.names = FALSE
+# )
+df3$deletion.copy <- factor(
+  as.character(df3$deletion.copy),
+  levels = c("0", "1", "2")
+)
+p_E <- make_group_panel(
+  dat = df3,
+  xvar = "deletion.copy",
+  yvar = "CE10",
+  xlab_txt = "Copy of APOBEC3A/B deletion",
+  ylab_txt = "CE10"
+)
+
+############################################################
+## 9. Prepare CE10-TE results for Panel G
+############################################################
+## Create a completely independent data.frame
+res_CE10_plot <- as.data.frame(res_CE10_final)
+## Confirm required columns
+required_CE10_columns <- c(
+  "TE","estimate","FDR"
+)
+missing_CE10_columns <- setdiff(
+  required_CE10_columns,
+  colnames(res_CE10_plot)
+)
+if (length(missing_CE10_columns) > 0) {
+  stop(
+    "Missing columns in res_CE10_final: ",
+    paste(missing_CE10_columns, collapse = ", ")
+  )
+}
+############################################################
+## 10. Rebuild the TE class for Panel G if needed
+############################################################
+## Convert Retroposon to SVA
+if ("repClass" %in% colnames(res_CE10_plot)) {
+  res_CE10_plot$repClass[
+    res_CE10_plot$repClass == "Retroposon"
+  ] <- "SVA"
+}
+
+## Build TE_class_group from repClass
+if ("repClass" %in% colnames(res_CE10_plot)) {
+  res_CE10_plot$TE_class_group <- ifelse(
+    res_CE10_plot$repClass %in%
+      c("DNA", "LINE", "LTR", "SINE", "SVA"),
+    res_CE10_plot$repClass,
+    "Other"
+  )
+  
+} else if (!"TE_class_group" %in% colnames(res_CE10_plot)) {
+  stop(
+    "Panel F requires either repClass or TE_class_group ",
+    "in res_CE10_final."
+  )
+}
+res_CE10_plot$TE_class_group <- factor(
+  as.character(res_CE10_plot$TE_class_group),
+  levels = c( "DNA","LINE","LTR","SINE","SVA","Other"
+  )
+)
+############################################################
+## 11. Recalculate plotting statistics for Panel G
+############################################################
+## Protect against log10(0)
+res_CE10_plot$neglog10FDR <- -log10(
+  pmax(
+    res_CE10_plot$FDR,
+    .Machine$double.xmin
+  )
+)
+## Restrict extreme values for visualization only
+## Statistical results themselves remain unchanged.
+res_CE10_plot$estimate_plot <- pmin(res_CE10_plot$estimate,0.03
+)
+# res_CE10_plot$neglog10FDR_plot <- pmin(
+#    res_CE10_plot$neglog10FDR,
+#    8
+#  )
+res_CE10_plot$neglog10FDR_plot <- res_CE10_plot$neglog10FDR
+## make_volcano expects standard column names
+res_CE10_plot$estimate_original <- res_CE10_plot$estimate
+res_CE10_plot$neglog10FDR_original <-
+  res_CE10_plot$neglog10FDR
+res_CE10_plot$estimate <- res_CE10_plot$estimate_plot
+res_CE10_plot$neglog10FDR <-
+  res_CE10_plot$neglog10FDR_plot
+############################################################
+## 12. Panel G
+## Individual TE association with CE10
+############################################################
+p_G <- make_volcano(
+  res_df = res_CE10_plot,
+  xlab_expr = expression(
+    beta~"(TE" %->% "CE10)"),
+  use_y = "FDR",
+  show_other = FALSE
+)
+############################################################
+## 13. Panel H
+## APOBEC3A/B deletion copy vs CE10-predictive TE score
+############################################################
+summary(lm(TEscore ~ apobec3B.del.copy + IA + TMB  + dx_age + stage + PAM50 + dataset2, data =dat4))
+tescore.apo <- make_panel(dat6, "deletion.copy", "TEscore", tag = "H",
+                          show_xlab = TRUE, xlab_txt = "Copy of APOBEC3A/B deletion", 
+                          ylab_txt = "CE10-predictive TE score")
+
+
+te_score_data <- as.data.frame(
+  dat6)
+
+te_score_data$deletion.copy <- factor(
+  as.character(te_score_data$deletion.copy),
+  levels = c("0", "1", "2")
+)
+
+p_H <- make_group_panel(
+  dat = te_score_data,
+  xvar = "deletion.copy",
+  yvar = "TEscore",
+  xlab_txt = "Copy of APOBEC3A/B deletion",
+  ylab_txt = "CE10-predictive TE score"
+)
+############################################################
+## 14. Read APOBEC deletion-TE results for Panel F
+############################################################
+res_apo <- apo.rna.purity
+## Make an independent data.frame for plotting
+res_apo_plot <- as.data.frame(
+  data.table::copy(res_apo)
+)
+required_apo_columns <- c(
+  "TE","estimate","p_value","repClass"
+)
+missing_apo_columns <- setdiff(
+  required_apo_columns,
+  colnames(res_apo_plot)
+)
+if (length(missing_apo_columns) > 0) {
+  stop(
+    "Missing columns in APOBEC-TE result file: ",
+    paste(missing_apo_columns, collapse = ", "))
+}
+############################################################
+## 15. Prepare Panel F plotting variables
+############################################################
+res_apo_plot$repClass[
+  res_apo_plot$repClass == "Retroposon"
+] <- "SVA"
+res_apo_plot$TE_class_group <- ifelse(
+  res_apo_plot$repClass %in%
+    c("DNA", "LINE", "LTR", "SINE", "SVA"),
+  res_apo_plot$repClass,
+  "Other"
+)
+res_apo_plot$TE_class_group <- factor(
+  res_apo_plot$TE_class_group,
+  levels = c("DNA","LINE","LTR","SINE","SVA","Other" ))
+res_apo_plot$neglog10P <- -log10(
+  pmax(
+    res_apo_plot$p_value,
+    .Machine$double.xmin
+  )
+)
+############################################################
+## 16. Panel F
+## APOBEC deletion association with individual TEs
+############################################################
+p_F <- make_volcano(
+  res_df = res_apo_plot,
+  xlab_expr = expression(
+    beta~"(APOBEC deletion" %->% "TE)"
+  ),
+  use_y = "P",
+  show_other = FALSE)
+## Move Panel F TE legend slightly upward
+p_F <- p_F +
+  theme(
+    legend.position = c(0.02, 1.02),
+    legend.justification = c(0, 1)
+  )
+############################################################
+## 17. Diagnostic checks before combining
+############################################################
+cat("\nPanel G data dimensions:\n")
+print(dim(res_CE10_plot))
+cat("\nPanel G TE-class counts:\n")
+print(
+  table(res_CE10_plot$TE_class_group,useNA = "ifany"
+  )
+)
+cat("\nPanel G number with FDR < 0.05:\n")
+print(
+  sum(res_CE10_final$FDR < 0.05,na.rm = TRUE))
+
+cat("\nPanel F data dimensions:\n")
+print(dim(res_apo_plot))
+cat("\nPanel F TE-class counts:\n")
+print(
+  table(res_apo_plot$TE_class_group,useNA = "ifany"))
+cat("\nPanel F number with P < 0.05:\n")
+print(
+  sum(res_apo_plot$p_value < 0.05,na.rm = TRUE))
+
+cat("\nRequired plotting columns:\n")
+print(
+  c(
+    Panel_G_TE_class_group =
+      "TE_class_group" %in% colnames(res_CE10_plot),
+    Panel_F_TE_class_group =
+      "TE_class_group" %in% colnames(res_apo_plot),
+    Panel_G_neglog10FDR =
+      "neglog10FDR" %in% colnames(res_CE10_plot),
+    Panel_F_neglog10P =
+      "neglog10P" %in% colnames(res_apo_plot)
+  )
+)
+
+############################################################
+## 18. Assign final margins
+############################################################
+p_E <- p_E +
+  theme(plot.margin = margin(4, 4, 2, 4))
+p_F <- p_F +
+  theme(plot.margin = margin(2, 4, 4, 4))
+p_G <- p_G +
+  theme(plot.margin = margin(4, 4, 2, 4))
+p_H <- p_H +
+  theme(plot.margin = margin(2, 4, 4, 4))
+
+############################################################
+## 19. Validate each panel before combining
+############################################################
+## ggplot_build() forces ggplot to evaluate all aesthetics.
+## The code stops here if any required variable is missing.
+invisible(ggplot_build(p_E))
+invisible(ggplot_build(p_F))
+invisible(ggplot_build(p_G))
+invisible(ggplot_build(p_H))
+cat("\nAll four plots passed ggplot_build().\n")
+############################################################
+## 20. Combine Figure 6 panels E-H
+## Layout:
+## E | F
+## G | H
+############################################################
+Fig6_EFGH <- cowplot::plot_grid(
+  p_E,p_H,p_F,p_G,
+  nrow = 2,ncol = 2,
+  align = "hv",axis = "tblr",
+  rel_widths = c(1, 1),
+  rel_heights = c(1, 1),
+  labels = c("E","F","G","H"),
+  label_size = 12,
+  label_fontface = "bold",label_x = 0.02,
+  label_y = 0.99,hjust = 0,vjust = 1)
+############################################################
+## 21. Preview in RStudio
+############################################################
+#print(Fig6_EFGH)
+############################################################
+## 22. Save publication-quality PNG
+############################################################
+# png("oldEFGH.png",
+#     width = 6.4 * 600,height = 5.0 * 600,
+#     res = 600,pointsize = 8,bg = "white")
+# print(Fig6_EFGH)
+# dev.off()
+###########################################################
+## FINAL FIGURE: PANELS A-H
+##
+## Layout:
+##
+## A | B
+## C | D
+## E | F
+## G | H
+############################################################
+library(cowplot)
+# ----------------------------------------------------------
+# 1. Remove existing tags from A-D
+# ----------------------------------------------------------
+p_A <- p11 + labs(tag = NULL)
+p_B <- p12 + labs(tag = NULL)
+p_C <- p22 + labs(tag = NULL)
+p_D <- line4nop2 + labs(tag = NULL)
+
+# E-H do not currently have tags inside the ggplot objects
+p_E2 <- p_E + labs(tag = NULL)
+p_F2 <- p_F + labs(tag = NULL)
+p_G2 <- p_G + labs(tag = NULL)
+p_H2 <- p_H + labs(tag = NULL)
+# ----------------------------------------------------------
+# 2. Give all panels similar outer margins
+# ----------------------------------------------------------
+panel_margin <- theme(
+  plot.margin = margin(t = 4,r = 4,b = 4,l = 4))
+p_A <- p_A + panel_margin
+p_B <- p_B + panel_margin
+p_C <- p_C + panel_margin
+p_D <- p_D + panel_margin
+p_E2 <- p_E2 + panel_margin
+p_F2 <- p_F2 + panel_margin
+p_G2 <- p_G2 + panel_margin
+p_H2 <- p_H2 + panel_margin
+############################################################
+## Standardize border for ALL panels A-H
+############################################################
+same_border <- theme(
+  panel.border = element_rect(colour = "black",fill = NA,linewidth = 0.8))
+p_A  <- p_A  + same_border
+p_B  <- p_B  + same_border
+p_C  <- p_C  + same_border
+p_D  <- p_D  + same_border
+p_E2 <- p_E2 + same_border
+p_F2 <- p_F2 + same_border
+p_G2 <- p_G2 + same_border
+p_H2 <- p_H2 + same_border
+# ----------------------------------------------------------
+# 3. Combine all 8 panels
+# ----------------------------------------------------------
+Fig_AH <- cowplot::plot_grid(
+  p_A,  p_B,p_C,  p_D,
+  p_E2, p_F2,p_G2, p_H2,
+  ncol = 2,nrow = 4,
+  align = "hv",axis = "tblr",
+  rel_widths = c(1, 1),
+  rel_heights = c(1, 1, 1, 1),
+  labels = LETTERS[1:8],
+  label_size = 14,
+  label_fontface = "bold",
+  label_x = 0.025,label_y = 0.99,
+  hjust = 0,vjust = 1)
+# ----------------------------------------------------------
+# 4. Preview
+# ----------------------------------------------------------
+#print(Fig_AH)
+# ----------------------------------------------------------
+# 5. Save 600-dpi publication figure
+# ----------------------------------------------------------
+png("Fig6_APOBEC_A_H1219.png",
+    width = 5.5 * 600,height = 9 * 600,
+    res = 600,pointsize = 8,bg = "white")
+print(Fig_AH)
+dev.off()
+
 ##########make forest plots###################
 ## ============================================================
 ## Combined forest plots: CE9 + CE10
@@ -8676,9 +9790,116 @@ recurrforest2 <-merge(i312clbcs7.sassoc[c(1,34:36)],marker46 ,by="id")%>%
   mutate(data="CLBCS", method="multivariate logistic regression adjust age,race, stage, PAM50")
 colnames(recurrforest2)[2:4]<-c("estimate","std","p")
 recurr2 <-rbind(recurrforest1,recurrforest2)
+recurr2$OR <- exp(recurr2$estimate)
+recurr2$lower95 <- exp(recurr2$estimate - 1.96 * recurr2$std)
+recurr2$upper95 <- exp(recurr2$estimate + 1.96 * recurr2$std)
+
+# Round to 3 decimal places
+recurr2[, c("OR", "lower95", "upper95")] <-
+  round(recurr2[, c("OR", "lower95", "upper95")], 3)
+write.csv(recurr2, "recurr2CE9CE10.OR.csv")
+View(res2)
+recur2s <-recurr2%>%filter(id %in% c("CE9","CE10"))
+recur2s$N <-ifelse(recur2s$data=="INSPIRE", 682,305)
+library(metafor)
+library(dplyr)
+
+#----------------------------------
+# 1. Prepare input data for Meta analysis
+#----------------------------------
+meta.input <- recur2s %>%
+  dplyr::filter(id %in% c("CE9", "CE10")) %>%
+  dplyr::mutate(
+    beta = as.numeric(estimate),
+    SE = as.numeric(std)
+  )
+
+# Check input
+print(meta.input)
+
+#----------------------------------
+#----------------------------------
+# 2. Meta-analysis function
+#----------------------------------
+run_meta <- function(marker_name) {
+  
+  dat <- meta.input %>%
+    dplyr::filter(id == marker_name)
+  
+  # Fixed-effect meta-analysis
+  meta.FE <- metafor::rma(
+    yi = beta,
+    sei = SE,
+    data = dat,
+    method = "FE"
+  )
+  
+  # Random-effects meta-analysis
+  meta.RE <- metafor::rma(
+    yi = beta,
+    sei = SE,
+    data = dat,
+    method = "REML"
+  )
+  
+  # Extract results
+  extract_result <- function(fit, model) {
+    
+    data.frame(
+      Marker = marker_name,
+      Model = model,
+      beta = as.numeric(coef(fit)),
+      SE = fit$se,
+      OR = exp(as.numeric(coef(fit))),
+      CI_lower = exp(fit$ci.lb),
+      CI_upper = exp(fit$ci.ub),
+      P = fit$pval,
+      I2 = fit$I2,
+      tau2 = fit$tau2,
+      Q = fit$QE,
+      P_heterogeneity = fit$QEp
+    )
+  }
+  
+  results <- dplyr::bind_rows(
+    extract_result(meta.FE, "Fixed-effect"),
+    extract_result(meta.RE, "Random-effects")
+  )
+  
+  return(results)
+}
+
+#----------------------------------
+# 3. Run CE9 and CE10
+#----------------------------------
+meta.CE9 <- run_meta("CE9")
+meta.CE10 <- run_meta("CE10")
+
+#----------------------------------
+# 4. Combine results
+#----------------------------------
+meta.results <- dplyr::bind_rows(
+  meta.CE9,
+  meta.CE10
+)
+
+#print(meta.results)
+# # > print(meta.results)
+#    Marker          Model  beta    SE    OR CI_lower CI_upper        P   I2   tau2      Q P_heterogeneity
+# 1    CE9   Fixed-effect -0.403 0.118 0.668    0.530    0.843 0.000651  0.0 0.0000 0.0857            0.77
+# 2    CE9 Random-effects -0.403 0.118 0.668    0.530    0.843 0.000651  0.0 0.0000 0.0857            0.77
+# 3   CE10   Fixed-effect -0.302 0.120 0.740    0.584    0.936 0.012097 41.9 0.0000 1.7202            0.19
+# 4   CE10 Random-effects -0.323 0.163 0.724    0.526    0.997 0.047570 41.9 0.0231 1.7202            0.19
+
+write.csv(meta.results,"meta.resultsCE9_CE10.csv")
 race2 <-merge(i749.inspire7.assoc[c(1,12:15)],marker46,by="id")%>%
   mutate(data="INSPIRE", method="Wilcoxon test difference between Latina and Non-Hispanic Whites")
 colnames(race2)[2:5]<-c("p.Wilcoxon.2race", "estimate.Wilcox.2race","hl_low","hl_high")
+race2tcga <- merge(TableS12B4[,c(1,33:36)],race2[,-c(2:5)],by="id")
+colnames(race2tcga)[2:5]<-c("p.Wilcoxon.2race", "estimate.Wilcox.2race","hl_low","hl_high")
+race2tcga$data<-"TCGA"
+race2tcga$p.Wilcoxon.2race<-as.numeric(race2tcga$p.Wilcoxon.2race)
+race2tcga.inspire <-rbind(race2, race2tcga)
 iaa2 <-merge(i703.inspire.sn8.assoc[,c(1,7:9)],marker46, by.x="sig",by.y="id")%>%
   mutate(data="Latina748", method="multivariate linear regression  regression of a marker on Age, Indigenous American ancestry, stage, and PAM50 subtype")
 colnames(iaa2)[2:4]<-c("p","std","estimate")
@@ -9469,13 +10690,876 @@ png(filename = "Combined_CE9_CE10_panels_A_to_H_final1203.png",
 print(final_fig_combined)
 dev.off()
 
-## ============================================================
-## 20. Save vector PDF
-##
-## Recommended for manuscript submission.
-## useDingbats = FALSE improves compatibility.
-## ============================================================
-pdf(file ="Combined_CE9_CE10_panels_A_to_H_final1203.pdf",
-    width = 7.2,height = 8.0,onefile = TRUE,useDingbats = FALSE)
+# ============================================================
+# 13. NEW FOUR-PANEL FOREST PLOT
+#
+# Panel A: CE9 recurrence association
+#          INSPIRE, CLBCS, Meta-analysis
+#
+# Panel B: CE10 recurrence association
+#          INSPIRE, CLBCS, Meta-analysis
+#
+# Panel C: Original panel D
+#          CE9 and associated markers versus IAA
+#
+# Panel D: Original panel H
+#          CE10 and associated markers versus IAA
+#
+# ============================================================
+
+library(ggplot2)
+library(dplyr)
+library(cowplot)
+library(scales)
+library(ggtext)
+
+
+# ============================================================
+# 14. Prepare recurrence data for panels A and B
+# ============================================================
+
+# Use fixed-effect meta-analysis results
+meta.FE.results <- meta.results %>%
+  dplyr::filter(Model == "Fixed-effect")
+
+
+# Function to combine INSPIRE, CLBCS, and meta-analysis
+prepare_meta_forest <- function(marker_name) {
+  
+  # Cohort-specific results
+  cohort_data <- recur2s %>%
+    dplyr::filter(id == marker_name) %>%
+    dplyr::mutate(
+      marker = dplyr::case_when(
+        data == "INSPIRE" ~ "INSPIRE data",
+        data == "CLBCS"  ~ "CLBCS data"
+      ),
+      order = dplyr::case_when(
+        data == "INSPIRE" ~ 1,
+        data == "CLBCS"  ~ 2
+      ),
+      beta = as.numeric(estimate),
+      SE = as.numeric(std)
+    ) %>%
+    dplyr::transmute(
+      marker,
+      order,
+      x = exp(beta),
+      x_low = exp(beta - 1.96 * SE),
+      x_high = exp(beta + 1.96 * SE),
+      scale = "log",
+      ref = 1
+    )
+  
+  # Meta-analysis result
+  meta_data <- meta.FE.results %>%
+    dplyr::filter(Marker == marker_name) %>%
+    dplyr::transmute(
+      marker = "Meta-analysis",
+      order = 3,
+      x = OR,
+      x_low = CI_lower,
+      x_high = CI_upper,
+      scale = "log",
+      ref = 1
+    )
+  
+  # Combine
+  result <- dplyr::bind_rows(
+    cohort_data,
+    meta_data
+  ) %>%
+    dplyr::arrange(order)
+  
+  if (nrow(result) != 3 ||
+      anyNA(result[, c("x", "x_low", "x_high")])) {
+    stop(
+      paste("Check the three recurrence results for",
+            marker_name)
+    )
+  }
+  
+  return(result)
+}
+
+
+# ============================================================
+# 15. Prepare CE9 and CE10 recurrence forest data
+# ============================================================
+
+forest_CE9 <- prepare_meta_forest("CE9")
+
+forest_CE10 <- prepare_meta_forest("CE10")
+
+print(forest_CE9)
+print(forest_CE10)
+
+
+# ============================================================
+# 16. Common x-axis for panels A and B
+# ============================================================
+
+# Use the same odds-ratio scale in both panels
+
+all_lower <- c(
+  forest_CE9$x_low,
+  forest_CE10$x_low
+)
+
+all_upper <- c(
+  forest_CE9$x_high,
+  forest_CE10$x_high
+)
+
+x_min <- floor(min(all_lower) * 10) / 10
+x_max <- ceiling(max(all_upper) * 10) / 10
+
+# Include the null reference OR = 1
+x_min <- min(x_min, 1)
+x_max <- max(x_max, 1)
+
+x_limits_AB <- c(x_min, x_max)
+
+# Sparse tick marks for readability
+ticks_AB <- seq(
+  floor(x_min * 10) / 10,
+  ceiling(x_max * 10) / 10,
+  by = 0.2
+)
+
+# Ensure OR = 1 is labeled
+ticks_AB <- sort(unique(c(ticks_AB, 1)))
+
+
+# ============================================================
+# 17. Panel A: CE9 recurrence forest plot
+# ============================================================
+
+# Three rows:
+# INSPIRE
+# CLBCS
+# Meta-analysis
+
+ylims_meta <- c(
+  "Meta-analysis",
+  "CLBCS data",
+  "INSPIRE data"
+)
+
+pA <- plot_forest(
+  forest_CE9,
+  title = NULL,
+  force_log_breaks = ticks_AB,
+  ylimits = ylims_meta,
+  hide_y = FALSE,
+  label_colors = NULL,
+  colorize_y = FALSE,
+  y_text_size = 12
+) +
+  coord_cartesian(
+    xlim = x_limits_AB
+  ) +
+  xlab("Odds ratio / 1 SD") +
+  theme(
+    plot.title = element_blank(),
+    plot.margin = margin(5, 10, 5, 5),
+    axis.title.x = element_text(size = 12),
+    axis.text.x = element_text(size = 11),
+    axis.text.y = ggtext::element_markdown(
+      size = 12,
+      color = "black"
+    )
+  )
+
+
+# ============================================================
+# 18. Panel B: CE10 recurrence forest plot
+# ============================================================
+
+pB <- plot_forest(
+  forest_CE10,
+  title = NULL,
+  force_log_breaks = ticks_AB,
+  ylimits = ylims_meta,
+  hide_y = TRUE,
+  label_colors = NULL,
+  colorize_y = FALSE,
+  y_text_size = 12
+) +
+  coord_cartesian(
+    xlim = x_limits_AB
+  ) +
+  xlab("Odds ratio / 1 SD") +
+  theme(
+    plot.title = element_blank(),
+    plot.margin = margin(5, 10, 5, 5),
+    axis.title.x = element_text(size = 12),
+    axis.text.x = element_text(size = 11),
+    axis.text.y = element_blank(),
+    axis.title.y = element_blank()
+  )
+
+
+# ============================================================
+# 19. Panel C: Original panel D
+#     CE9 and associated markers versus IAA
+# ============================================================
+
+# ce9_data$fD contains original panel D data
+# ce9_data$ylims preserves the original marker order
+# ce9_data$label_colors preserves original colors
+
+pC <- plot_forest(
+  ce9_data$fD,
+  title = NULL,
+  ylimits = ce9_data$ylims,
+  hide_y = FALSE,
+  label_colors = ce9_data$label_colors,
+  colorize_y = TRUE,
+  y_text_size = 12
+) +
+  xlab("Beta (SD units)") +
+  theme(
+    plot.title = element_blank(),
+    plot.margin = margin(5, 10, 5, 5),
+    axis.title.x = element_text(size = 12),
+    axis.text.x = element_text(size = 11),
+    axis.text.y = ggtext::element_markdown(
+      size = 12,
+      lineheight = 1
+    )
+  )
+
+
+# ============================================================
+# 20. Panel D: Original panel H
+#     CE10 and associated markers versus IAA
+# ============================================================
+
+# ce10_data$fD contains original panel H data
+
+pD <- plot_forest(
+  ce10_data$fD,
+  title = NULL,
+  ylimits = ce10_data$ylims,
+  hide_y = FALSE,
+  label_colors = ce10_data$label_colors,
+  colorize_y = TRUE,
+  y_text_size = 12
+) +
+  xlab("Beta (SD units)") +
+  theme(
+    plot.title = element_blank(),
+    plot.margin = margin(5, 10, 5, 5),
+    axis.title.x = element_text(size = 12),
+    axis.text.x = element_text(size = 11),
+    axis.text.y = ggtext::element_markdown(
+      size = 12,
+      lineheight = 1
+    )
+  )
+
+
+# ============================================================
+# 21. Create upper headers
+# ============================================================
+
+header_A <- ggdraw() +
+  draw_label(
+    "Regression of breast cancer recurrence on CE9",
+    x = 0.5,
+    y = 0.5,
+    hjust = 0.5,
+    vjust = 0.5,
+    size = 12
+  )
+
+header_B <- ggdraw() +
+  draw_label(
+    "Regression of breast cancer recurrence on CE10",
+    x = 0.5,
+    y = 0.5,
+    hjust = 0.5,
+    vjust = 0.5,
+    size = 12
+  )
+
+
+# ============================================================
+# 22. Combine upper headers
+# ============================================================
+
+upper_header <- plot_grid(
+  header_A,
+  header_B,
+  nrow = 1,
+  rel_widths = c(1, 1)
+)
+
+
+# ============================================================
+# 23. Combine panels A and B
+# ============================================================
+
+upper_panels <- plot_grid(
+  pA,
+  pB,
+  nrow = 1,
+  rel_widths = c(1, 1),
+  labels = c("A", "B"),
+  label_size = 17,
+  label_fontface = "bold",
+  label_x = 0.01,
+  label_y = 1.06
+)
+
+
+# ============================================================
+# 24. Shared lower header
+# ============================================================
+
+lower_header <- ggdraw() +
+  draw_label(
+    "Regression of a marker on Indigenous-American ancestry",
+    x = 0.5,
+    y = 0.5,
+    hjust = 0.5,
+    vjust = 0.5,
+    size = 12
+  )
+
+
+# ============================================================
+# 25. Combine panels C and D
+# ============================================================
+
+lower_panels <- plot_grid(
+  pC,
+  pD,
+  nrow = 1,
+  rel_widths = c(1, 1),
+  labels = c("C", "D"),
+  label_size = 17,
+  label_fontface = "bold",
+  label_x = 0.01,
+  label_y = 1.025
+)
+
+
+# ============================================================
+# 26. Assemble final four-panel figure
+# ============================================================
+
+# Upper panels contain 3 rows
+# Lower panels contain approximately 25 rows
+#
+# Therefore, lower panels receive more vertical space.
+
+final_fig_combined <- plot_grid(
+  upper_header,
+  upper_panels,
+  lower_header,
+  lower_panels,
+  ncol = 1,
+  rel_heights = c(
+    0.07,
+    0.23,
+    0.07,
+    0.63
+  )
+)
+
+
+# ============================================================
+# 27. Display final figure
+# ============================================================
+
 print(final_fig_combined)
+
+
+# ============================================================
+# 28. Save high-resolution PNG
+# ============================================================
+
+png(
+  filename = "Combined_CE9_CE10_panels_A_to_D8.png",
+  width = 8.5 * 600,
+  height = 9.0 * 600,
+  res = 600,
+  pointsize = 8,
+  bg = "white"
+)
+
+print(final_fig_combined)
+
 dev.off()
+
+
+# ============================================================
+# 29. Save PDF
+# ============================================================
+
+ggsave(
+  filename = "Combined_CE9_CE10_panels_A_to_D.pdf",
+  plot = final_fig_combined,
+  width = 8.5,
+  height = 8.0,
+  units = "in",
+  device = cairo_pdf,
+  bg = "white"
+)
+
+# ============================================================
+# NEW FOREST PLOTS
+#
+# A: CE9  INSPIRE H/L vs NHW
+# B: CE9  TCGA H/L vs NHW
+# C: CE10 INSPIRE H/L vs NHW
+# D: CE10 TCGA H/L vs NHW
+# ============================================================
+
+library(dplyr)
+library(ggplot2)
+library(cowplot)
+library(ggtext)
+library(scales)
+
+
+# ============================================================
+# 1. Prepare input data
+# ============================================================
+
+race_input <- race2tcga.inspire %>%
+  dplyr::mutate(
+    data = as.character(data),
+    note = as.character(note),
+    marker = as.character(Marker),
+    order = as.numeric(order),
+    
+    estimate.wilcox.2race =
+      as.numeric(estimate.Wilcox.2race),
+    
+    hl_low = as.numeric(hl_low),
+    hl_high = as.numeric(hl_high)
+  )
+
+
+# ============================================================
+# 2. Prepare forest data for one ecotype and dataset
+# ============================================================
+
+prepare_race_forest <- function(ecotype, dataset) {
+  
+  dat <- race_input %>%
+    dplyr::filter(
+      note == ecotype,
+      data == dataset
+    ) %>%
+    dplyr::arrange(order)
+  
+  if (nrow(dat) == 0) {
+    stop(
+      paste("No data found for", ecotype, dataset)
+    )
+  }
+  
+  # Convert HL estimates and CI to forest data
+  forest <- forest_df_linear_ci(
+    dat,
+    est_col = "estimate.wilcox.2race",
+    lo_col = "hl_low",
+    hi_col = "hl_high"
+  )
+  
+  return(forest)
+}
+
+
+# ============================================================
+# 3. Prepare all four panels
+# ============================================================
+
+# CE9
+fA <- prepare_race_forest("CE9", "INSPIRE")
+fB <- prepare_race_forest("CE9", "TCGA")
+
+# CE10
+fC <- prepare_race_forest("CE10", "INSPIRE")
+fD <- prepare_race_forest("CE10", "TCGA")
+
+
+# ============================================================
+# 4. Establish common x-axis limits
+# ============================================================
+
+# Use identical x-axis limits across all four panels
+
+all_lower <- c(
+  fA$x_low,
+  fB$x_low,
+  fC$x_low,
+  fD$x_low
+)
+
+all_upper <- c(
+  fA$x_high,
+  fB$x_high,
+  fC$x_high,
+  fD$x_high
+)
+
+x_min <- min(0, all_lower, na.rm = TRUE)
+x_max <- max(0, all_upper, na.rm = TRUE)
+
+# Add small margins
+x_range <- x_max - x_min
+
+x_limits <- c(
+  x_min - 0.05 * x_range,
+  x_max + 0.05 * x_range
+)
+
+
+# ============================================================
+# 5. Plotting function
+# ============================================================
+
+plot_race_panel <- function(
+    forest_data,
+    ylimits,
+    label_colors,
+    show_y = TRUE
+) {
+  
+  p <- plot_forest(
+    forest_data,
+    title = NULL,
+    ylimits = ylimits,
+    hide_y = !show_y,
+    label_colors = label_colors,
+    colorize_y = TRUE,
+    y_text_size = 12
+  ) +
+    
+    coord_cartesian(
+      xlim = x_limits
+    ) +
+    
+    xlab("Hodges-Lehmann shift (SD units)") +
+    
+    theme(
+      plot.title = element_blank(),
+      
+      axis.title.x = element_text(
+        size = 12,
+        color = "black"
+      ),
+      
+      axis.text.x = element_text(
+        size = 10,
+        color = "black"
+      ),
+      
+      axis.text.y = if (show_y) {
+        ggtext::element_markdown(
+          size = 12,
+          lineheight = 1
+        )
+      } else {
+        element_blank()
+      },
+      
+      axis.title.y = element_blank(),
+      
+      plot.margin = margin(
+        5, 8, 5, 5
+      )
+    )
+  
+  return(p)
+}
+
+
+# ============================================================
+# 6. Panel A: CE9 INSPIRE
+# ============================================================
+
+pA <- plot_race_panel(
+  fA,
+  ylimits = ce9_data$ylims,
+  label_colors = ce9_data$label_colors,
+  show_y = TRUE
+)
+
+
+# ============================================================
+# 7. Panel B: CE9 TCGA
+# ============================================================
+
+pB <- plot_race_panel(
+  fB,
+  ylimits = ce9_data$ylims,
+  label_colors = ce9_data$label_colors,
+  show_y = FALSE
+)
+
+
+# ============================================================
+# 8. Panel C: CE10 INSPIRE
+# ============================================================
+
+pC <- plot_race_panel(
+  fC,
+  ylimits = ce10_data$ylims,
+  label_colors = ce10_data$label_colors,
+  show_y = TRUE
+)
+
+
+# ============================================================
+# 9. Panel D: CE10 TCGA
+# ============================================================
+
+pD <- plot_race_panel(
+  fD,
+  ylimits = ce10_data$ylims,
+  label_colors = ce10_data$label_colors,
+  show_y = FALSE
+)
+
+
+# ============================================================
+# 10. Combine CE9 panels A and B
+# ============================================================
+
+ce9_row <- cowplot::plot_grid(
+  pA,
+  pB,
+  nrow = 1,
+  rel_widths = c(1.3, 1),
+  labels = c("A", "B"),
+  label_size = 17,
+  label_fontface = "bold",
+  label_x = 0.01,
+  label_y = 1.02
+)
+
+
+# ============================================================
+# 11. Combine CE10 panels C and D
+# ============================================================
+
+ce10_row <- cowplot::plot_grid(
+  pC,
+  pD,
+  nrow = 1,
+  rel_widths = c(1.3, 1),
+  labels = c("C", "D"),
+  label_size = 17,
+  label_fontface = "bold",
+  label_x = 0.01,
+  label_y = 1.02
+)
+
+
+# ============================================================
+# 12. Create column headers
+# ============================================================
+
+header_INSPIRE <- ggdraw() +
+  draw_label(
+    "INSPIRE (Wilcoxon: H/L vs NHW)",
+    x = 0.5,
+    y = 0.5,
+    size = 12
+  )
+
+header_TCGA <- ggdraw() +
+  draw_label(
+    "TCGA (Wilcoxon: H/L vs NHW)",
+    x = 0.5,
+    y = 0.5,
+    size = 12
+  )
+
+
+shared_header <- plot_grid(
+  header_INSPIRE,
+  header_TCGA,
+  nrow = 1,
+  rel_widths = c(1.3, 1)
+)
+
+
+# ============================================================
+# 13. Combine final figure
+# ============================================================
+
+final_race_forest <- plot_grid(
+  shared_header,
+  ce9_row,
+  ce10_row,
+  ncol = 1,
+  rel_heights = c(
+    0.07,
+    1,
+    1
+  )
+)
+
+
+# ============================================================
+# 14. Display figure
+# ============================================================
+
+print(final_race_forest)
+
+
+# ============================================================
+# 15. Save PNG
+# ============================================================
+
+ggsave(
+  filename = "CE9_CE10_INSPIRE_TCGA_Wilcoxon2.png",
+  plot = final_race_forest,
+  width = 9,
+  height = 12,
+  units = "in",
+  dpi = 600,
+  bg = "white"
+)
+
+
+# ============================================================
+# 16. Save PDF
+# ============================================================
+
+ggsave(
+  filename = "CE9_CE10_INSPIRE_TCGA_Wilcoxon.pdf",
+  plot = final_race_forest,
+  width = 9,
+  height = 12,
+  units = "in",
+  device = cairo_pdf,
+  bg = "white"
+)
+
+##survival data for subset of CLBCS
+# clbcs01242021 <-read.csv("TISSUE01262021.csv")%>%
+#    mutate(across(where(is.character), ~na_if(trimws(.), "")))
+#  clbcs01242021v <-clbcs01242021[,c(1:13)]
+#  clbcs01242021v$LastContactDate <-mdy(clbcs01242021v$Last_Contact_Date)
+#  clbcs01242021v$Last.checked.recurrence <-mdy(clbcs01242021v$Last_date_checked_for_cancer_recurrence)
+#  clbcs01242021v$BREAST.CANCER.DATE <-mdy(clbcs01242021v$BREAST_CANCER1_DATE)
+#  clbcs01242021v$BC1.recurrence.DATE <-mdy(clbcs01242021v$BREAST_CANCER1_Recurrence_Date)
+#  clbcs01242021v$BREAST.SURGERY.DATE <-mdy(clbcs01242021v$BREAST_CANCER1_SURGERY_DATE)
+#  sum(is.na(clbcs01242021v$Last.checked.recurrence))
+#  
+#  clbcs01242021v <- clbcs01242021v %>%
+#    mutate(last.followup = if_else(is.na(BC1.recurrence.DATE),Last.checked.recurrence,BC1.recurrence.DATE))
+#  clbcs01242021v$surgery_recur_check <- as.numeric(clbcs01242021v$last.followup - clbcs01242021v$BREAST.SURGERY.DATE)
+#  clbcs01242021v <- subset(clbcs01242021v, surgery_recur_check > 0)
+#  
+#  clbcs01242021v2 <-subset(clbcs01242021v,!(TISSUE1 %in% c("45217","45247","45143")))
+#  summary(clbcs01242021v2$surgery_recur_check)
+#  # Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+#  #  24     988    1890    2287    3144    9429 
+# IQR(clbcs01242021v2$surgery_recur_check, na.rm = T)
+# clbcs01242021v2$surgery_to_recurrence <-as.numeric(clbcs01242021v2$BC1.recurrence.DATE - clbcs01242021v2$BREAST.SURGERY.DATE)
+# summary(clbcs01242021v2$surgery_to_recurrence);sum(!is.na(clbcs01242021v2$surgery_to_recurrence))
+# hist(clbcs01242021v2$surgery_to_recurrence, main="Distribution of Recurrence time for CLBCS", 
+#       xlab="Days",ylab="Probability Density",
+#       border="blue", col="green",las=1, breaks=15,xlim=c(0,7200),
+#       prob = TRUE,cex.axis=1, cex.lab=1.2)
+# sum(clbcs01242021v2$surgery_to_recurrence>2000, na.rm = T)
+# i1136.inspire.sn6.1 <-read.csv("i1136.inspire.sn6.1.csv")
+# i1136.inspire.sn6.2 <-i1136.inspire.sn6.1[,1:500]%>%filter(dataset2=="CLBCS")
+# i1136.inspire.sn6.2$batch <-sapply(1:nrow(i1136.inspire.sn6.2), function(i) strsplit(i1136.inspire.sn6.2$x.id.batch_original[i],split="\\.")[[1]][2])
+# i1136.inspire.sn6.3 <-i1136.inspire.sn6.2%>%filter(batch !="SN5")
+# i1136.inspire.sn6.3$id <- substr(i1136.inspire.sn6.3$x.id.batch_original,2,6)
+# intersect(i1136.inspire.sn6.3$id,clbcs01242021v2$TISSUE1)
+# i1136.inspire.sn6.4 <-merge(clbcs01242021v2, by.x="TISSUE1",i1136.inspire.sn6.3, by.y="id")
+# str.dat6.4 <-structure_df(i1136.inspire.sn6.4)
+# dat7 <-i1136.inspire.sn6.4[,c(1:80,351:361)]
+# dat8 <-dat7[,-c(1,2,22,26:38)]
+# str.dat8 <-structure_df(dat8)
+# dat9 <-dat8 %>%filter(!BREAST_CANCER1___Recurrence.=="N/A - NEVER DISEASE FREE")
+# dat9$recurrence01 <-ifelse(dat9$BREAST_CANCER1___Recurrence.=="YES",1,0)
+# dat9$PAM50<-factor(dat9$PAM50,levels =  c("LumA","Normal","LumB","Her2","Basal"))
+# dat10 <-dat9%>%filter(stage!='4')%>%droplevels()
+# colnames(dat10)
+# write.csv(dat10,"CLBCS224sample_PFS.csv", row.names = F )
+dat10 <- read.csv("CLBCS224sample_PFS.csv")
+dat11 <- dat10 %>%
+  mutate(across(66:75, ~ {
+    m <- mean(., na.rm = TRUE)
+    s <- sd(., na.rm = TRUE)
+    if (!is.finite(s) || s == 0) s <- 1
+    (. - m) / s
+  }))
+summary(coxph(Surv(surgery_recur_check, recurrence01) ~ CE9 + dx_age + Native_American + factor(stage) + PAM50,
+              data =  dat11))
+
+# Call:
+#   coxph(formula = Surv(surgery_recur_check, recurrence01) ~ CE9 + 
+#           dx_age + Native_American + factor(stage) + PAM50, data = dat11)
+# 
+# n= 224, number of events= 42 
+# 
+#                   coef    exp(coef)  se(coef)     z  Pr(>|z|)   
+# CE9             -3.54e-01  7.02e-01  2.07e-01 -1.71   0.0871 . 
+# dx_age          -3.75e-02  9.63e-01  1.92e-02 -1.96   0.0505 . 
+# Native_American  4.67e-01  1.59e+00  9.63e-01  0.48   0.6278   
+# factor(stage)2  -1.34e-01  8.75e-01  3.81e-01 -0.35   0.7253   
+# factor(stage)3   2.21e-01  1.25e+00  4.41e-01  0.50   0.6166   
+# PAM50Normal     -1.66e+01  6.34e-08  3.94e+03  0.00   0.9966   
+# PAM50LumB        9.94e-01  2.70e+00  3.99e-01  2.49   0.0127 * 
+# PAM50Her2        9.17e-01  2.50e+00  6.09e-01  1.51   0.1322   
+# PAM50Basal       1.51e+00  4.52e+00  5.06e-01  2.98   0.0029 **
+#   ---
+#   Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+# 
+#                  exp(coef) exp(-coef)  lower .95  upper .95
+# CE9              7.02e-01   1.43e+00     0.467      1.05
+# dx_age           9.63e-01   1.04e+00     0.928      1.00
+# Native_American  1.59e+00   6.27e-01     0.242     10.52
+# factor(stage)2   8.75e-01   1.14e+00     0.415      1.84
+# factor(stage)3   1.25e+00   8.02e-01     0.526      2.96
+# PAM50Normal      6.34e-08   1.58e+07     0.000       Inf
+# PAM50LumB        2.70e+00   3.70e-01     1.237      5.91
+# PAM50Her2        2.50e+00   4.00e-01     0.758      8.25
+# PAM50Basal       4.52e+00   2.21e-01     1.676     12.18
+
+
+summary(coxph(Surv(surgery_recur_check, recurrence01) ~ CE10 + dx_age + Native_American + factor(stage) + PAM50,
+              data =  dat11))
+# Call:
+#   coxph(formula = Surv(surgery_recur_check, recurrence01) ~ CE10 + 
+#           dx_age + Native_American + factor(stage) + PAM50, data = dat11)
+# 
+# n= 224, number of events= 42 
+# 
+#                     coef   exp(coef)  se(coef)   z   Pr(>|z|)  
+# CE10            -3.28e-01  7.20e-01  2.10e-01 -1.56    0.118  
+# dx_age          -3.29e-02  9.68e-01  1.85e-02 -1.78    0.075 .
+# Native_American  5.50e-01  1.73e+00  9.89e-01  0.56    0.578  
+# factor(stage)2  -2.07e-01  8.13e-01  3.78e-01 -0.55    0.584  
+# factor(stage)3   1.88e-01  1.21e+00  4.38e-01  0.43    0.668  
+# PAM50Normal     -1.65e+01  6.79e-08  3.86e+03  0.00    0.997  
+# PAM50LumB        8.19e-01  2.27e+00  3.98e-01  2.06    0.040 *
+# PAM50Her2        8.21e-01  2.27e+00  6.02e-01  1.36    0.172  
+# PAM50Basal       1.17e+00  3.21e+00  4.60e-01  2.54    0.011 *
+#   ---
+#   Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+# 
+# exp(coef) exp(-coef) lower .95 upper .95
+# CE10             7.20e-01   1.39e+00     0.477      1.09
+# dx_age           9.68e-01   1.03e+00     0.933      1.00
+# Native_American  1.73e+00   5.77e-01     0.250     12.03
+# factor(stage)2   8.13e-01   1.23e+00     0.387      1.71
+# factor(stage)3   1.21e+00   8.29e-01     0.511      2.85
+# PAM50Normal      6.79e-08   1.47e+07     0.000       Inf
+# PAM50LumB        2.27e+00   4.41e-01     1.040      4.95
+# PAM50Her2        2.27e+00   4.40e-01     0.699      7.39
+# PAM50Basal       3.21e+00   3.11e-01     1.305      7.91
+
