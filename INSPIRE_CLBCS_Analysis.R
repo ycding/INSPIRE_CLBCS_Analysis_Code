@@ -1936,7 +1936,7 @@ anova(fit2, fit3)
 # 1    734 4.55                         
 # 2    730 4.52  4    0.0305   1.23    0.3
 
-#HRD_BRCA_PALB2 germline mutation was positively associated with CE9 (estimate = 0.052, P = 6.6 × 10-5) after adjustment for
+#HRD_BRCA_PALB2 germline mutation was positively associated with CE9 (estimate = 0.052, P = 6.6 Ã— 10-5) after adjustment for
 # age at diagnosis, tumor stage, PAM50 subtype, tumor mutational burden, and Native American ancestry ).
 # There was no statistically significant evidence of interaction between HRD_BRCA_PALB2 status 
 # and PAM50 subtype (P for interaction = 0.3).
@@ -2494,7 +2494,7 @@ summary(meta.RE)
 # the association was positive in both INSPIRE (beta = 0.0140, P = 0.0852) and CLBCS 
 # (beta = 0.0114, P = 0.1518). An inverse-variance-weighted fixed-effect meta-analysis confirmed 
 # a significant pooled association (beta = 0.0124, 95% CI: 0.0015-0.0237, P = 0.0255), 
-# with no detectable between-cohort heterogeneity (I² = 0%, P = 0.820).
+# with no detectable between-cohort heterogeneity (IÂ² = 0%, P = 0.820).
 
 #Figure 3   dominant CE versuse stage, PAM50, HER2 and APOBEC3A/B deletion
 library(dplyr)
@@ -3754,7 +3754,7 @@ p <- ggplot(df3t, aes(x = PAM50, y = TMB, fill = PAM50)) +
     title = "TMB across PAM50 subtypes") +
   annotate("text",x = 3,
     y = max(df3$TMB, na.rm = TRUE) * 0.95,
-    label = "Kruskal-Wallis p < 2 × 10???¹???",
+    label = "Kruskal-Wallis p < 2 Ã— 10???Â¹???",
     size = 4) +
   theme_classic() +
   theme(legend.position = "none",
@@ -4574,7 +4574,7 @@ enet_lasso2$covariate_coef_lambda_min
 
 "After adjustment for tumor purity, IA ancestry,dx_age,stage, TMB, PAM50 subtype, and study dataset,
 LASSO regression selected 124 TE features from the 1,052 candidate TEs 
-using the 1-SE criterion. The model achieved a cross-validated R² of 0.633."
+using the 1-SE criterion. The model achieved a cross-validated RÂ² of 0.633."
 
 #One important distinction: these are selected predictors, not necessarily 124 
 # statistically significant TEs. LASSO variable selection does not provide conventional
@@ -4582,7 +4582,7 @@ using the 1-SE criterion. The model achieved a cross-validated R² of 0.633."
 # CV performance
 enet_lasso2$cv_summary
 
-#The 1-SE model selected 124 TEs instead of 192, while its cross-validated R² decreased
+#The 1-SE model selected 124 TEs instead of 192, while its cross-validated RÂ² decreased
 # only slightly, from 0.652 to 0.633.
 
 #This means that, relative to predicting every sample using the overall mean CE10,
@@ -4597,11 +4597,11 @@ enet_lasso2$cv_summary
 # IA ancestry, TMB, PAM50 subtype, and study dataset, we applied LASSO regression 
 # with 10-fold cross-validation. We used the 1-SE criterion to select the penalty
 # parameter, favoring a more parsimonious model. This approach selected 124 of the
-# 1,052 candidate TE features, with a cross-validated R² of 0.632."
+# 1,052 candidate TE features, with a cross-validated RÂ² of 0.632."
 
-# In the LASSO analysis, cross-validated R² (CV R²) measures how well the model predicts
+# In the LASSO analysis, cross-validated RÂ² (CV RÂ²) measures how well the model predicts
 # CE10 in samples that were not used to fit the model.
-# It is different from the ordinary R² calculated from the training data.
+# It is different from the ordinary RÂ² calculated from the training data.
 # 
 # This suggests that the 1-SE model provides a more parsimonious model with relatively 
 # little loss in predictive performance.
@@ -4779,7 +4779,7 @@ cov_r2 <- run_lm_cv(
 )
 cov_r2  #[1] 0.148
 # A covariate-only model including purity, IA, TMB, PAM50 and dataset2  explained 14.8% of the variance in CE10.
-# Incorporating TE expression increased the cross-validated R² to 64.7%, corresponding to an additional 50.8% of variance explained.
+# Incorporating TE expression increased the cross-validated RÂ² to 64.7%, corresponding to an additional 50.8% of variance explained.
 # These results indicate that TE expression captures the majority of the predictive signal for CE10 beyond established covariates.
 
 # ####variance decomposition
@@ -5063,16 +5063,16 @@ cov_r2  #[1] 0.148
 # # 
 # The decomposition is:
 #   Component	Interpretation
-# Covariate only	R² explained by purity, IA, TMB, PAM50, and dataset2
-# TE only	R² explained by the weighted 124-TE score alone
-# Covariate + TE	R² explained by all covariates and the TE score
-# Unique TE	Additional R² contributed by the TE score beyond covariates
-# Unique covariates	Additional R² contributed by covariates beyond the TE score
+# Covariate only	RÂ² explained by purity, IA, TMB, PAM50, and dataset2
+# TE only	RÂ² explained by the weighted 124-TE score alone
+# Covariate + TE	RÂ² explained by all covariates and the TE score
+# Unique TE	Additional RÂ² contributed by the TE score beyond covariates
+# Unique covariates	Additional RÂ² contributed by covariates beyond the TE score
 # Shared	Overlapping explained variation
 # 
-# One important distinction: This function calculates an in-sample R² decomposition, 
-#not cross-validated R². Therefore, its results should not be directly compared with
-#your LASSO cross-validated R² of 0.647.
+# One important distinction: This function calculates an in-sample RÂ² decomposition, 
+#not cross-validated RÂ². Therefore, its results should not be directly compared with
+#your LASSO cross-validated RÂ² of 0.647.
 
 #######mediation analysis#####################
 # make sure types are correct
